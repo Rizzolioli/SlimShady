@@ -1,0 +1,176 @@
+\begin{longtable}{lllllrrll}
+\caption{Population/budget sweep (5 seeds): pairwise significance test on test RMSE and model size at final generation. $p<0.05$ in bold. Rows marked 'Welch (plot est.)' are recovered from the already-rendered convergence plots (mean/std at the final evaluation budget only, 3 variants), not the raw per-seed log — used only for the 4 datasets whose raw log is unavailable on this machine.} \label{tab:pop_xo_variant_tests} \\
+\toprule
+Dataset & Pop & Variant A vs. B & Metric & Median A & Median B & $p$ & Test \\
+\midrule
+\endfirsthead
+\toprule
+Dataset & Pop & Variant A vs. B & Metric & Median A & Median B & $p$ & Test \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+concrete & 200 & SLIM*ABS vs SLIM+2SIG & Model Size & 1358.0000 & 3939.0000 & 0.1429 & MWU (raw) \\
+ & 200 & SLIM*ABS vs SLIM+2SIG & Test RMSE & 8.0729 & 11.7877 & 0.2500 & MWU (raw) \\
+\midrule
+energy & 100 & SLIM*ABS vs SLIM*1SIG & Model Size & 198.1000 & 117.8000 & 0.0909 & Welch (plot est.) \\
+ & 100 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 3.6298 & 3.6543 & 0.9743 & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*1SIG & Model Size & 3188.7200 & 117.8000 & \textbf{0.0003} & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 3.3003 & 3.6543 & 0.5442 & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*ABS & Model Size & 3188.7200 & 198.1000 & \textbf{0.0002} & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 3.3003 & 3.6298 & 0.5722 & Welch (plot est.) \\
+ & 1000 & SLIM*ABS vs SLIM*1SIG & Model Size & 217.9800 & 119.9200 & \textbf{0.0380} & Welch (plot est.) \\
+ & 1000 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 3.4290 & 3.4587 & 0.8525 & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*1SIG & Model Size & 425.3400 & 119.9200 & 0.0562 & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 3.9040 & 3.4587 & \textbf{0.0006} & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*ABS & Model Size & 425.3400 & 217.9800 & 0.1470 & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 3.9040 & 3.4290 & \textbf{0.0239} & Welch (plot est.) \\
+ & 200 & SLIM*ABS vs SLIM*1SIG & Model Size & 451.9600 & 414.6800 & 0.4555 & Welch (plot est.) \\
+ & 200 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 3.2018 & 3.3034 & 0.5159 & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*1SIG & Model Size & 1305.7000 & 414.6800 & \textbf{0.0002} & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 4.1491 & 3.3034 & 0.2245 & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*ABS & Model Size & 1305.7000 & 451.9600 & \textbf{0.0002} & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 4.1491 & 3.2018 & 0.1817 & Welch (plot est.) \\
+ & 500 & SLIM*ABS vs SLIM*1SIG & Model Size & 294.9600 & 221.1600 & \textbf{0.0448} & Welch (plot est.) \\
+ & 500 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 3.1004 & 3.4615 & \textbf{0.0176} & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*1SIG & Model Size & 554.1600 & 221.1600 & \textbf{0.0041} & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 3.7466 & 3.4615 & \textbf{0.0167} & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*ABS & Model Size & 554.1600 & 294.9600 & \textbf{0.0111} & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 3.7466 & 3.1004 & \textbf{0.0010} & Welch (plot est.) \\
+\midrule
+instanbul & 100 & SLIM*ABS vs SLIM*1SIG & Model Size & 329.3800 & 865.7600 & \textbf{0.0001} & Welch (plot est.) \\
+ & 100 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 0.0153 & 0.0165 & 0.2415 & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*1SIG & Model Size & 454.6600 & 865.7600 & \textbf{0.0001} & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 0.0157 & 0.0165 & 0.4011 & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*ABS & Model Size & 454.6600 & 329.3800 & \textbf{0.0138} & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 0.0157 & 0.0153 & 0.6785 & Welch (plot est.) \\
+ & 1000 & SLIM*ABS vs SLIM*1SIG & Model Size & 96.8800 & 449.8000 & 0.1931 & Welch (plot est.) \\
+ & 1000 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 0.0142 & 0.0149 & 0.1728 & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*1SIG & Model Size & 1067.4000 & 449.8000 & 0.4143 & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 0.0143 & 0.0149 & 0.2564 & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*ABS & Model Size & 1067.4000 & 96.8800 & 0.2128 & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 0.0143 & 0.0142 & 0.7541 & Welch (plot est.) \\
+ & 200 & SLIM*ABS vs SLIM*1SIG & Model Size & 213.9800 & 2152.1200 & 0.1555 & Welch (plot est.) \\
+ & 200 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 0.0145 & 0.0161 & 0.0857 & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*1SIG & Model Size & 1200.3000 & 2152.1200 & 0.4808 & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 0.0147 & 0.0161 & 0.1254 & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*ABS & Model Size & 1200.3000 & 213.9800 & 0.1867 & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 0.0147 & 0.0145 & 0.7294 & Welch (plot est.) \\
+ & 500 & SLIM*ABS vs SLIM*1SIG & Model Size & 234.3000 & 219.0800 & 0.8717 & Welch (plot est.) \\
+ & 500 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 0.0148 & 0.0162 & 0.3428 & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*1SIG & Model Size & 3786.9800 & 219.0800 & 0.0955 & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 0.0149 & 0.0162 & 0.4071 & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*ABS & Model Size & 3786.9800 & 234.3000 & 0.0965 & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 0.0149 & 0.0148 & 0.8819 & Welch (plot est.) \\
+\midrule
+ppb & 100 & SLIM*ABS vs SLIM*1SIG & Model Size & 417.2000 & 95.8000 & \textbf{0.0020} & Welch (plot est.) \\
+ & 100 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 54.7345 & 49.9028 & 0.4552 & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*1SIG & Model Size & 5027.7200 & 95.8000 & \textbf{0.0000} & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 32.3758 & 49.9028 & \textbf{0.0154} & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*ABS & Model Size & 5027.7200 & 417.2000 & \textbf{0.0000} & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 32.3758 & 54.7345 & \textbf{0.0046} & Welch (plot est.) \\
+ & 1000 & SLIM*ABS vs SLIM*1SIG & Model Size & 69.1200 & 23.8800 & \textbf{0.0202} & Welch (plot est.) \\
+ & 1000 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 42.5180 & 34.4889 & \textbf{0.0263} & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*1SIG & Model Size & 234.6200 & 23.8800 & \textbf{0.0189} & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 41.6994 & 34.4889 & 0.0874 & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*ABS & Model Size & 234.6200 & 69.1200 & \textbf{0.0385} & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 41.6994 & 42.5180 & 0.8444 & Welch (plot est.) \\
+ & 200 & SLIM*ABS vs SLIM*1SIG & Model Size & 583.9000 & 43.4000 & \textbf{0.0073} & Welch (plot est.) \\
+ & 200 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 49.6459 & 43.4616 & 0.0972 & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*1SIG & Model Size & 1380.0600 & 43.4000 & \textbf{0.0035} & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 39.2851 & 43.4616 & 0.2350 & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*ABS & Model Size & 1380.0600 & 583.9000 & \textbf{0.0174} & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 39.2851 & 49.6459 & \textbf{0.0323} & Welch (plot est.) \\
+ & 500 & SLIM*ABS vs SLIM*1SIG & Model Size & 79.1000 & 69.4800 & 0.8232 & Welch (plot est.) \\
+ & 500 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 42.4791 & 41.9697 & 0.9324 & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*1SIG & Model Size & 401.3600 & 69.4800 & \textbf{0.0147} & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 48.4779 & 41.9697 & 0.5145 & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*ABS & Model Size & 401.3600 & 79.1000 & \textbf{0.0188} & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 48.4779 & 42.4791 & 0.5365 & Welch (plot est.) \\
+\midrule
+resid_build_sale_price & 100 & SLIM*ABS vs SLIM*1SIG & Model Size & 176.9000 & 63.6000 & \textbf{0.0199} & Welch (plot est.) \\
+ & 100 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 57.1507 & 72.1670 & 0.1744 & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*1SIG & Model Size & 3996.4000 & 63.6000 & \textbf{0.0002} & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 102.6445 & 72.1670 & \textbf{0.0015} & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*ABS & Model Size & 3996.4000 & 176.9000 & \textbf{0.0002} & Welch (plot est.) \\
+ & 100 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 102.6445 & 57.1507 & \textbf{0.0033} & Welch (plot est.) \\
+ & 1000 & SLIM*ABS vs SLIM*1SIG & Model Size & 244.8000 & 428.2000 & 0.3322 & Welch (plot est.) \\
+ & 1000 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 39.9294 & 42.7644 & 0.6635 & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*1SIG & Model Size & 179.8200 & 428.2000 & 0.2017 & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 51.4405 & 42.7644 & 0.2299 & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*ABS & Model Size & 179.8200 & 244.8000 & 0.2769 & Welch (plot est.) \\
+ & 1000 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 51.4405 & 39.9294 & 0.1607 & Welch (plot est.) \\
+ & 200 & SLIM*ABS vs SLIM*1SIG & Model Size & 300.7000 & 40.6000 & \textbf{0.0002} & Welch (plot est.) \\
+ & 200 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 38.9363 & 41.9373 & 0.6883 & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*1SIG & Model Size & 737.7400 & 40.6000 & \textbf{0.0011} & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 66.3619 & 41.9373 & 0.1323 & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*ABS & Model Size & 737.7400 & 300.7000 & \textbf{0.0087} & Welch (plot est.) \\
+ & 200 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 66.3619 & 38.9363 & 0.0997 & Welch (plot est.) \\
+ & 500 & SLIM*ABS vs SLIM*1SIG & Model Size & 182.8800 & 47.2400 & 0.0552 & Welch (plot est.) \\
+ & 500 & SLIM*ABS vs SLIM*1SIG & Test RMSE & 44.2027 & 45.9781 & 0.8337 & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*1SIG & Model Size & 441.7000 & 47.2400 & 0.1208 & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*1SIG & Test RMSE & 63.9486 & 45.9781 & 0.2865 & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*ABS & Model Size & 441.7000 & 182.8800 & 0.2723 & Welch (plot est.) \\
+ & 500 & SLIM+2SIG vs SLIM*ABS & Test RMSE & 63.9486 & 44.2027 & 0.2573 & Welch (plot est.) \\
+\midrule
+toxicity & 1000 & SLIM*1SIG vs SLIM*ABS & Model Size & 161.0000 & 315.0000 & \textbf{0.0317} & MWU (raw) \\
+ & 1000 & SLIM*1SIG vs SLIM*ABS & Test RMSE & 2547.3442 & 2225.1086 & 0.2222 & MWU (raw) \\
+ & 1000 & SLIM*1SIG vs SLIM+1SIG & Model Size & 161.0000 & 189.0000 & 0.6905 & MWU (raw) \\
+ & 1000 & SLIM*1SIG vs SLIM+1SIG & Test RMSE & 2547.3442 & 2225.2356 & 0.8413 & MWU (raw) \\
+ & 1000 & SLIM*1SIG vs SLIM+2SIG & Model Size & 161.0000 & 153.0000 & 0.8413 & MWU (raw) \\
+ & 1000 & SLIM*1SIG vs SLIM+2SIG & Test RMSE & 2547.3442 & 2072.5205 & 0.3095 & MWU (raw) \\
+ & 1000 & SLIM*1SIG vs SLIM+ABS & Model Size & 161.0000 & 119.0000 & 0.4206 & MWU (raw) \\
+ & 1000 & SLIM*1SIG vs SLIM+ABS & Test RMSE & 2547.3442 & 2028.9924 & 0.1508 & MWU (raw) \\
+ & 1000 & SLIM*ABS vs SLIM+1SIG & Model Size & 315.0000 & 189.0000 & 0.0952 & MWU (raw) \\
+ & 1000 & SLIM*ABS vs SLIM+1SIG & Test RMSE & 2225.1086 & 2225.2356 & 0.4206 & MWU (raw) \\
+ & 1000 & SLIM*ABS vs SLIM+2SIG & Model Size & 315.0000 & 153.0000 & \textbf{0.0317} & MWU (raw) \\
+ & 1000 & SLIM*ABS vs SLIM+2SIG & Test RMSE & 2225.1086 & 2072.5205 & 1.0000 & MWU (raw) \\
+ & 1000 & SLIM*ABS vs SLIM+ABS & Model Size & 315.0000 & 119.0000 & \textbf{0.0317} & MWU (raw) \\
+ & 1000 & SLIM*ABS vs SLIM+ABS & Test RMSE & 2225.1086 & 2028.9924 & 0.5476 & MWU (raw) \\
+ & 1000 & SLIM+1SIG vs SLIM+2SIG & Model Size & 189.0000 & 153.0000 & 0.6905 & MWU (raw) \\
+ & 1000 & SLIM+1SIG vs SLIM+2SIG & Test RMSE & 2225.2356 & 2072.5205 & 0.3095 & MWU (raw) \\
+ & 1000 & SLIM+1SIG vs SLIM+ABS & Model Size & 189.0000 & 119.0000 & 0.1732 & MWU (raw) \\
+ & 1000 & SLIM+1SIG vs SLIM+ABS & Test RMSE & 2225.2356 & 2028.9924 & 0.0952 & MWU (raw) \\
+ & 1000 & SLIM+2SIG vs SLIM+ABS & Model Size & 153.0000 & 119.0000 & 0.8413 & MWU (raw) \\
+ & 1000 & SLIM+2SIG vs SLIM+ABS & Test RMSE & 2072.5205 & 2028.9924 & 0.5476 & MWU (raw) \\
+ & 200 & SLIM*1SIG vs SLIM*ABS & Model Size & 399.0000 & 1227.0000 & \textbf{0.0079} & MWU (raw) \\
+ & 200 & SLIM*1SIG vs SLIM*ABS & Test RMSE & 2057.4602 & 2025.1229 & 0.5476 & MWU (raw) \\
+ & 200 & SLIM*1SIG vs SLIM+1SIG & Model Size & 399.0000 & 1593.0000 & \textbf{0.0079} & MWU (raw) \\
+ & 200 & SLIM*1SIG vs SLIM+1SIG & Test RMSE & 2057.4602 & 2040.9656 & 0.8413 & MWU (raw) \\
+ & 200 & SLIM*1SIG vs SLIM+2SIG & Model Size & 399.0000 & 1479.0000 & 0.1508 & MWU (raw) \\
+ & 200 & SLIM*1SIG vs SLIM+2SIG & Test RMSE & 2057.4602 & 2089.7192 & 0.6905 & MWU (raw) \\
+ & 200 & SLIM*1SIG vs SLIM+ABS & Model Size & 399.0000 & 659.0000 & 0.0556 & MWU (raw) \\
+ & 200 & SLIM*1SIG vs SLIM+ABS & Test RMSE & 2057.4602 & 2067.5410 & 0.6905 & MWU (raw) \\
+ & 200 & SLIM*ABS vs SLIM+1SIG & Model Size & 1227.0000 & 1593.0000 & 0.2222 & MWU (raw) \\
+ & 200 & SLIM*ABS vs SLIM+1SIG & Test RMSE & 2025.1229 & 2040.9656 & 0.6905 & MWU (raw) \\
+ & 200 & SLIM*ABS vs SLIM+2SIG & Model Size & 1227.0000 & 1479.0000 & 0.3095 & MWU (raw) \\
+ & 200 & SLIM*ABS vs SLIM+2SIG & Test RMSE & 2025.1229 & 2089.7192 & 0.4206 & MWU (raw) \\
+ & 200 & SLIM*ABS vs SLIM+ABS & Model Size & 1227.0000 & 659.0000 & \textbf{0.0079} & MWU (raw) \\
+ & 200 & SLIM*ABS vs SLIM+ABS & Test RMSE & 2025.1229 & 2067.5410 & 0.4206 & MWU (raw) \\
+ & 200 & SLIM+1SIG vs SLIM+2SIG & Model Size & 1593.0000 & 1479.0000 & 0.6905 & MWU (raw) \\
+ & 200 & SLIM+1SIG vs SLIM+2SIG & Test RMSE & 2040.9656 & 2089.7192 & 0.5476 & MWU (raw) \\
+ & 200 & SLIM+1SIG vs SLIM+ABS & Model Size & 1593.0000 & 659.0000 & \textbf{0.0159} & MWU (raw) \\
+ & 200 & SLIM+1SIG vs SLIM+ABS & Test RMSE & 2040.9656 & 2067.5410 & 0.6905 & MWU (raw) \\
+ & 200 & SLIM+2SIG vs SLIM+ABS & Model Size & 1479.0000 & 659.0000 & 0.1508 & MWU (raw) \\
+ & 200 & SLIM+2SIG vs SLIM+ABS & Test RMSE & 2089.7192 & 2067.5410 & 0.8413 & MWU (raw) \\
+ & 500 & SLIM*1SIG vs SLIM*ABS & Model Size & 215.0000 & 631.0000 & 0.1425 & MWU (raw) \\
+ & 500 & SLIM*1SIG vs SLIM*ABS & Test RMSE & 1971.9567 & 2028.8210 & 1.0000 & MWU (raw) \\
+ & 500 & SLIM*1SIG vs SLIM+1SIG & Model Size & 215.0000 & 345.0000 & \textbf{0.0212} & MWU (raw) \\
+ & 500 & SLIM*1SIG vs SLIM+1SIG & Test RMSE & 1971.9567 & 2127.6782 & 0.3095 & MWU (raw) \\
+ & 500 & SLIM*1SIG vs SLIM+2SIG & Model Size & 215.0000 & 426.0000 & 0.1425 & MWU (raw) \\
+ & 500 & SLIM*1SIG vs SLIM+2SIG & Test RMSE & 1971.9567 & 2071.6465 & 0.5476 & MWU (raw) \\
+ & 500 & SLIM*1SIG vs SLIM+ABS & Model Size & 215.0000 & 257.0000 & 0.2948 & MWU (raw) \\
+ & 500 & SLIM*1SIG vs SLIM+ABS & Test RMSE & 1971.9567 & 2274.0793 & 0.2222 & MWU (raw) \\
+ & 500 & SLIM*ABS vs SLIM+1SIG & Model Size & 631.0000 & 345.0000 & 0.8413 & MWU (raw) \\
+ & 500 & SLIM*ABS vs SLIM+1SIG & Test RMSE & 2028.8210 & 2127.6782 & 0.6905 & MWU (raw) \\
+ & 500 & SLIM*ABS vs SLIM+2SIG & Model Size & 631.0000 & 426.0000 & 0.6905 & MWU (raw) \\
+ & 500 & SLIM*ABS vs SLIM+2SIG & Test RMSE & 2028.8210 & 2071.6465 & 0.8413 & MWU (raw) \\
+ & 500 & SLIM*ABS vs SLIM+ABS & Model Size & 631.0000 & 257.0000 & 0.3095 & MWU (raw) \\
+ & 500 & SLIM*ABS vs SLIM+ABS & Test RMSE & 2028.8210 & 2274.0793 & 0.6905 & MWU (raw) \\
+ & 500 & SLIM+1SIG vs SLIM+2SIG & Model Size & 345.0000 & 426.0000 & 1.0000 & MWU (raw) \\
+ & 500 & SLIM+1SIG vs SLIM+2SIG & Test RMSE & 2127.6782 & 2071.6465 & 0.5476 & MWU (raw) \\
+ & 500 & SLIM+1SIG vs SLIM+ABS & Model Size & 345.0000 & 257.0000 & \textbf{0.0465} & MWU (raw) \\
+ & 500 & SLIM+1SIG vs SLIM+ABS & Test RMSE & 2127.6782 & 2274.0793 & 0.6905 & MWU (raw) \\
+ & 500 & SLIM+2SIG vs SLIM+ABS & Model Size & 426.0000 & 257.0000 & 0.1508 & MWU (raw) \\
+ & 500 & SLIM+2SIG vs SLIM+ABS & Test RMSE & 2071.6465 & 2274.0793 & 0.4206 & MWU (raw) \\
+\end{longtable}

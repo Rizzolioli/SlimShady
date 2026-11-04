@@ -1,0 +1,31 @@
+\begin{table}[htbp]
+\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcc|rrr}
+\toprule
+ &  &  & \multicolumn{3}{c}{Rank} \\
+Variant & Pop & N Iter & Train  & Test  & Model-Size  \\
+\midrule
+\multirow[c]{5}{*}{SLIM*1SIG} & \multicolumn{2}{c|}{No HXO} & \cellcolor[HTML]{FAAAA5} 4.0$\sim$ & \cellcolor[HTML]{FAAAA5} 4.5$\sim$ & \cellcolor[HTML]{FFF3A7} 3.0$\sim$ \\
+ & 100 & 2000 & \cellcolor[HTML]{D6E7AC} 2.5$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{2.0} & \cellcolor[HTML]{FAAAA5} 4.0* \\
+ & 1000 & 200 & \cellcolor[HTML]{FEE1A6} 3.0$\sim$ & \cellcolor[HTML]{FCCEA6} 3.5$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{1.5} \\
+ & 200 & 1000 & \cellcolor[HTML]{AEDBB0} \textbf{2.0} & \cellcolor[HTML]{EBEDA9} 3.0$\sim$ & \cellcolor[HTML]{FCCEA6} 3.5$\sim$ \\
+ & 500 & 400 & \cellcolor[HTML]{FEE1A6} 3.0$\sim$ & \cellcolor[HTML]{EBEDA9} 3.0$\sim$ & \cellcolor[HTML]{D6E7AC} 2.0$\sim$ \\
+\midrule
+\multirow[c]{5}{*}{SLIM*ABS} & \multicolumn{2}{c|}{No HXO} & \cellcolor[HTML]{FAAAA5} 4.5* & \cellcolor[HTML]{FAAAA5} 5.0* & \cellcolor[HTML]{FFF3A7} 3.0$\sim$ \\
+ & 100 & 2000 & \cellcolor[HTML]{FFF3A7} 2.5$\sim$ & \cellcolor[HTML]{FFF3A7} 3.0$\sim$ & \cellcolor[HTML]{FAAAA5} 5.0* \\
+ & 1000 & 200 & \cellcolor[HTML]{FCCEA6} 3.5* & \cellcolor[HTML]{FCCEA6} 3.5$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{1.5} \\
+ & 200 & 1000 & \cellcolor[HTML]{AEDBB0} \textbf{1.5} & \cellcolor[HTML]{C2E1AE} \textbf{2.0} & \cellcolor[HTML]{FCCEA6} 4.0$\sim$ \\
+ & 500 & 400 & \cellcolor[HTML]{D6E7AC} 2.0$\sim$ & \cellcolor[HTML]{C2E1AE} 2.0$\sim$ & \cellcolor[HTML]{D6E7AC} 2.0$\sim$ \\
+\midrule
+\multirow[c]{5}{*}{SLIM+2SIG} & \multicolumn{2}{c|}{No HXO} & \cellcolor[HTML]{FEE1A6} 3.0$\sim$ & \cellcolor[HTML]{EBEDA9} \textbf{3.0} & \cellcolor[HTML]{FAAAA5} 5.0* \\
+ & 100 & 2000 & \cellcolor[HTML]{FEE1A6} 3.0$\sim$ & \cellcolor[HTML]{EBEDA9} 3.0$\sim$ & \cellcolor[HTML]{FCCEA6} 4.0* \\
+ & 1000 & 200 & \cellcolor[HTML]{AEDBB0} \textbf{2.5} & \cellcolor[HTML]{EBEDA9} 3.0$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{1.0} \\
+ & 200 & 1000 & \cellcolor[HTML]{FEE1A6} 3.0$\sim$ & \cellcolor[HTML]{FAAAA5} 3.5$\sim$ & \cellcolor[HTML]{FFF3A7} 3.0* \\
+ & 500 & 400 & \cellcolor[HTML]{FEE1A6} 3.0$\sim$ & \cellcolor[HTML]{EBEDA9} 3.0$\sim$ & \cellcolor[HTML]{D6E7AC} 2.0* \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Comparison of different budget allocation and how they affect the perfomance of the \gls{hxo}. Median rank across datasets at final generation, divided according to the variant used and the probability of applying the crossover operator. Cells are color coded, where green is the best (lower) value and red is the worst (higher) value. Bold = best; $\sim$ = not significantly different from the best (Mann-Whitney U, $p \geq 0.05$); * = significantly different ($p < 0.05$).}
+\label{tab:pop_xo_ranking}
+\end{table}

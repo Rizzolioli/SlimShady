@@ -223,6 +223,129 @@ def make_stn_grid(benchmark: str,
     _save_fig(fig, stem)
 
 
+# ── PER-VARIANT GRID (one grid per variant x config, one panel per dataset) ──
+# Transpose of make_stn_grid above: that one fixes (dataset, layout job) and
+# shows variant x config as rows x cols; this fixes (variant, config) and
+# shows all 6 datasets as panels, so a single variant's STN under a single
+# fixed condition (baseline or HXO) can be compared across datasets.
+
+def make_variant_grid(variant: str, config_label: str, config_tag: str,
+                       layout: str, model: str,
+                       size_attr: str, x_attr: str, y_attr: str,
+                       stem_suffix: str,
+                       stn_root: str = None,
+                       out_root: str = None):
+    _stn = stn_root or _STN_ROOT
+    _out = out_root or _OUT_ROOT
+    safe_v = _re.sub(r'[^A-Za-z0-9_\-]', '_', variant)
+
+    # ── Load one graph per dataset ───────────────────────────────────────────
+    graphs: dict = {}   # dataset_index -> pkl dict
+    for di, dataset in enumerate(DATASETS):
+        infolder = os.path.join(_stn, dataset)
+        if not os.path.isdir(infolder):
+            print(f"    [SKIP] {dataset} — STN folder missing: {infolder}")
+            continue
+        d = _find_graph(infolder, safe_v, config_tag, model)
+        if d is not None:
+            graphs[di] = d
+        else:
+            print(f"    [MISSING] {dataset} | {variant} | {config_label} | {model}")
+
+    if not graphs:
+        print(f"  [SKIP] {variant} {config_label} {stem_suffix} — no graphs found")
+        return
+
+    # ── Global node/edge-size scaling across the 6 dataset panels ────────────
+    all_tree, all_count, all_edge = [], [], []
+    for d in graphs.values():
+        G = d["G"]
+        all_tree.extend(nx.get_node_attributes(G, "TreeSize").values())
+        all_count.extend(nx.get_node_attributes(G, "Count").values())
+        all_edge.extend(nx.get_edge_attributes(G, "Count").values() or [1])
+
+    tree_range  = (min(all_tree),  max(all_tree))  if all_tree  else (0, 1)
+    count_range = (min(all_count), max(all_count)) if all_count else (0, 1)
+    edge_range  = (min(all_edge),  max(all_edge))  if all_edge  else (0, 1)
+    size_range  = tree_range if size_attr == "TreeSize" else count_range
+
+    # x/y are NOT shared across panels: each panel is a different dataset
+    # (wildly different fitness/tree-size scales), unlike make_stn_grid's
+    # per-row sharing between two conditions of the *same* dataset.
+    pos_cache = {
+        k: _get_layout(d["G"], layout, x_attr=x_attr, y_attr=y_attr)
+        for k, d in graphs.items()
+    }
+
+    ncols = 3
+    nrows = -(-len(DATASETS) // ncols)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(5.5 * ncols, 4.4 * nrows + 1.0),
+                              squeeze=False)
+    fig.suptitle(f"STN — {variant} | {config_label} | {layout}",
+                 fontsize=13, fontweight="bold", y=0.99)
+
+    for di, dataset in enumerate(DATASETS):
+        r, c = divmod(di, ncols)
+        ax = axes[r, c]
+        if di not in graphs:
+            ax.text(0.5, 0.5, "no data", ha="center", va="center",
+                    transform=ax.transAxes, fontsize=10, color="gray")
+            ax.axis("off")
+            continue
+
+        d = graphs[di]
+        plot_stn(ax, d["G"], d["model"], "",
+                 layout=layout, node_size_attr=size_attr,
+                 size_range=size_range, edge_range=edge_range,
+                 x_attr=x_attr, y_attr=y_attr,
+                 pos=pos_cache[di])
+        ax.set_title(dataset.replace("_", " "), fontsize=11, fontweight="bold")
+
+    for idx in range(len(DATASETS), nrows * ncols):
+        r, c = divmod(idx, ncols)
+        axes[r, c].set_visible(False)
+
+    legend_handles = [
+        mpatches.Patch(color=_NODE["Start"][0],  label="Start"),
+        mpatches.Patch(color=_NODE["Medium"][0], label="Medium", alpha=0.45),
+        mpatches.Patch(color=_NODE["End"][0],    label="End"),
+        mpatches.Patch(color=_NODE["Best"][0],   label="Best"),
+    ]
+    fig.legend(handles=legend_handles, loc="lower center",
+               fontsize=FSIZE, framealpha=0.9, ncol=4,
+               bbox_to_anchor=(0.5, 0.0))
+    fig.tight_layout(rect=[0, 0.05, 1, 0.95])
+
+    os.makedirs(_out, exist_ok=True)
+    stem = os.path.join(_out, f"{safe_v}_{stem_suffix}")
+    _save_fig(fig, stem)
+
+
+# (config_dir_tag, config_label, config_tag) -- config_dir_tag feeds the
+# output filename, config_tag/config_label match CONFIGS above (baseline =
+# p_xo=0.0 from the prob_xo log, hxo = p_xo=0.7/pop=500/iter=400 from the
+# pop_xo log).
+VARIANT_GRID_CONFIGS = [
+    ("baseline", CONFIGS[0][0], CONFIGS[0][1]),
+    ("hxo",      CONFIGS[1][0], CONFIGS[1][1]),
+]
+
+
+def make_all_variant_grids(layout="bivar", model="genotype",
+                            size_attr="TreeSize", x_attr="TreeSize", y_attr="Fitness",
+                            stn_root=None, out_root=None):
+    """All variant x config grids for one layout/model combo (default:
+    bivar STN, genotype model -- the same combo make_stn_grid uses for
+    its bivar_genotype_tree job)."""
+    for variant in VARIANTS:
+        for config_dir_tag, config_label, config_tag in VARIANT_GRID_CONFIGS:
+            stem_suffix = f"{layout}_{model}_{config_dir_tag}"
+            print(f"\n  [{variant} | {config_label}]")
+            make_variant_grid(variant, config_label, config_tag,
+                               layout, model, size_attr, x_attr, y_attr,
+                               stem_suffix, stn_root=stn_root, out_root=out_root)
+
+
 # ── ENTRY POINT ───────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
@@ -233,5 +356,10 @@ if __name__ == "__main__":
         for stem_suffix, layout, model, size_attr, x_attr, y_attr in FIGURE_JOBS:
             print(f"\n  [{stem_suffix}]")
             make_stn_grid(benchmark, layout, model, size_attr, x_attr, y_attr, stem_suffix)
+
+    print(f"\n{'='*60}")
+    print("  Per-variant bivar STN grids (one grid per variant x config)")
+    print(f"{'='*60}")
+    make_all_variant_grids()
 
     print(f"\nDone. Figures written to {_OUT_ROOT}")

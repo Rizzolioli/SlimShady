@@ -30,6 +30,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
+try:
+    import matplot2tikz as tikzplotlib
+    _TIKZ = True
+except ImportError:
+    _TIKZ = False
+
 # ── paths ─────────────────────────────────────────────────────────────────────
 
 _HERE    = os.path.dirname(os.path.abspath(__file__))
@@ -38,6 +44,7 @@ _OUT     = os.path.join(_LOG_DIR, "latex_final", "decay_xo")
 
 _DECAY_CSV    = os.path.join(_LOG_DIR, "results_decay_xo_22062026.csv")
 _FIXED_CSV    = os.path.join(_LOG_DIR, "results_op_stats_19062026.csv")
+_BASELINE_CSV = os.path.join(_LOG_DIR, "results_scramble_xo_05052026.csv")
 
 # ── constants ─────────────────────────────────────────────────────────────────
 
@@ -86,6 +93,44 @@ def _pivot_med_iqr(sub, col):
     piv = sub.pivot_table(index="gen", columns="seed", values=col)
     return piv.median(axis=1), piv.quantile(0.25, axis=1), piv.quantile(0.75, axis=1)
 
+
+# p_xo=0.0 baseline (standard SLIM, no head XO) -- never swept by either
+# main_decay_xo.py or main_op_stats.py, reused from the scramble_xo sweep's
+# xo_freq=None condition (log level 8, so no operator counts exist for it).
+_COLS8 = {0: 'algo', 1: 'run_id', 2: 'dataset', 3: 'seed', 4: 'gen',
+          5: 'train_fit', 6: 'timing', 7: 'nodes', 8: 'test_fit',
+          9: 'nodes_count', 10: 'log_level'}
+
+
+def _load_baseline():
+    df = pd.read_csv(_BASELINE_CSV, header=None).rename(columns=_COLS8)
+    df["seed"] = df["seed"].astype(int)
+    df = df.drop_duplicates(subset=["algo", "dataset", "seed", "gen"], keep="last")
+    df["variant"] = df["algo"].str.extract(r'^(SLIM[+*]\w+)_head_xo')
+    df["xo_freq"] = df["algo"].str.extract(r'_head_xo(\w+)$')
+    return df[(df["xo_freq"] == "None") & (df["variant"].isin(_VARIANTS))]
+
+
+# Total evaluation budget is the same (200k) for all three schedules:
+# decay/fixed run pop=500 x iter=400; baseline runs pop=100 x iter=2000.
+# Resampling onto a common evaluations grid makes the comparison budget-fair.
+_BUDGET    = 200_000
+_EVAL_STEP = 1_000
+_EVAL_GRID = np.arange(0, _BUDGET + 1, _EVAL_STEP)
+
+
+def _resample_med_iqr(sub, col, pop_size):
+    sub = sub.copy()
+    sub["evals"] = sub["gen"] * pop_size
+    resampled = {}
+    for seed, g in sub.groupby("seed"):
+        g = g.sort_values("evals")
+        resampled[seed] = np.interp(_EVAL_GRID, g["evals"].values, g[col].values,
+                                     left=np.nan, right=np.nan)
+    mat = pd.DataFrame(resampled)
+    return (_EVAL_GRID, mat.median(axis=1).values,
+            mat.quantile(0.25, axis=1).values, mat.quantile(0.75, axis=1).values)
+
 # ── save ──────────────────────────────────────────────────────────────────────
 
 def _save(fig, name):
@@ -93,151 +138,133 @@ def _save(fig, name):
     os.makedirs(_OUT, exist_ok=True)
     fig.savefig(path + ".png", dpi=150, bbox_inches="tight")
     print(f"  saved: {name}.png")
+    if _TIKZ:
+        try:
+            tikzplotlib.save(path + ".tex", figure=fig, strict=False)
+            print(f"  saved: {name}.tex")
+        except Exception as e:
+            print(f"  [WARN] tikz: {e}")
     plt.close(fig)
+
+# ── Shared 2x3 (datasets) grid helper, all curves overlaid together ──────────
+
+_VARIANT_STYLES = {"SLIM+2SIG": "-", "SLIM*ABS": "--", "SLIM*1SIG": ":"}
+
+
+def _grid_2x3(curves, title, ylabel, colors, labels, ylim=None, pct=False,
+              x_label="Generation", x_in_k=False):
+    """curves: {dataset: {curve_key: (x, med, q25, q75)}}"""
+    n_legend = len(set(colors.keys()))
+    legend_rows = -(-n_legend // 4)
+    fig, axes = plt.subplots(2, 3, figsize=(15, 7.5 + 0.3 * legend_rows))
+
+    for idx, dataset in enumerate(_DATASETS):
+        r, c = divmod(idx, 3)
+        ax = axes[r, c]
+        ax.set_title(dataset.replace("_", " "), fontsize=10, pad=3)
+        ds_curves = curves.get(dataset, {})
+        if not ds_curves:
+            ax.text(0.5, 0.5, "no data", ha="center", va="center",
+                     fontsize=9, color="grey", transform=ax.transAxes)
+        for key, (x, med, q25, q75) in ds_curves.items():
+            variant, tag = key
+            ax.plot(x, med, color=colors[key], linestyle=_VARIANT_STYLES[variant],
+                     linewidth=1.3)
+            ax.fill_between(x, q25, q75, color=colors[key], alpha=0.12)
+        if ylim is not None:
+            ax.set_ylim(*ylim)
+        elif not pct:
+            ax.set_ylim(bottom=0)
+        if pct:
+            ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
+        if x_in_k:
+            ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v/1000:.0f}K"))
+        ax.grid(True, linewidth=0.4, alpha=0.5)
+        ax.tick_params(labelsize=8)
+        if r == 1:
+            ax.set_xlabel(x_label, fontsize=9)
+        if c == 0:
+            ax.set_ylabel(ylabel, fontsize=9)
+
+    legend_handles = [
+        Line2D([0], [0], color=colors[k], linestyle=_VARIANT_STYLES[k[0]],
+               linewidth=2, label=labels[k])
+        for k in colors
+    ]
+    fig.legend(handles=legend_handles, loc="lower center",
+               ncol=min(4, len(legend_handles)), fontsize=8, framealpha=0.9,
+               bbox_to_anchor=(0.5, -0.01))
+    fig.suptitle(title, fontsize=13, fontweight="bold", y=0.995)
+    bottom_margin = 0.04 + 0.035 * legend_rows
+    fig.tight_layout(rect=[0, bottom_margin, 1, 0.95])
+    return fig
+
 
 # ── Fig-1: fitness convergence ────────────────────────────────────────────────
 
-def fig_convergence(df_decay, df_fixed):
+_C_BASELINE = "#555555"   # grey -- baseline p_xo=0.0 (standard SLIM)
+
+
+def fig_convergence(df_decay, df_fixed, df_baseline=None):
     metrics = [
         ("train_fit",    "Train RMSE"),
         ("test_fit",     "Test RMSE"),
         ("nodes_count",  "Model size (nodes)"),
     ]
+    # (data, tag, pop_size, color, label) -- pop_size is only used to convert
+    # gen -> evaluations so all three schedules share a budget-fair x-axis.
+    schedules = [(df_decay, "decay", 500, _C_DECAY, "decay cos2 (0.70->0.30)"),
+                 (df_fixed, "fixed", 500, _C_FIXED, "fixed p_xo=0.70")]
+    if df_baseline is not None and not df_baseline.empty:
+        schedules.append((df_baseline, "baseline", 100, _C_BASELINE, "baseline p_xo=0.0"))
 
-    for dataset in _DATASETS:
-        dec = df_decay[df_decay["dataset"] == dataset]
-        fix = df_fixed[df_fixed["dataset"] == dataset]
-        if dec.empty:
-            print(f"  [SKIP] {dataset}")
-            continue
-
-        fig, axes = plt.subplots(
-            len(_VARIANTS), len(metrics),
-            figsize=(16, 3.4 * len(_VARIANTS)),
-            sharex=True,
-        )
-        fig.suptitle(
-            f"Convergence — {dataset.replace('_',' ')}\n"
-            f"Cosine² decay (0.70->0.30) vs Fixed p_xo=0.70",
-            fontsize=12, fontweight="bold", y=1.01,
-        )
-        for ci, (_, title) in enumerate(metrics):
-            axes[0, ci].set_title(title, fontsize=10, pad=4)
-
-        for ri, variant in enumerate(_VARIANTS):
-            sd = dec[dec["variant"] == variant]
-            sf = fix[fix["variant"] == variant]
-
-            for ci, (col, _) in enumerate(metrics):
-                ax = axes[ri, ci]
-
-                for data, color, label, ls in [
-                    (sd, _C_DECAY, "decay cos2", "-"),
-                    (sf, _C_FIXED, "fixed 0.70", "--"),
-                ]:
-                    if data.empty:
+    for col, ylabel in metrics:
+        curves, colors, labels = {}, {}, {}
+        for dataset in _DATASETS:
+            curves[dataset] = {}
+            for variant in _VARIANTS:
+                for data, tag, pop_size, color, label in schedules:
+                    sub = data[(data["dataset"] == dataset) & (data["variant"] == variant)]
+                    if sub.empty:
                         continue
-                    med, q25, q75 = _pivot_med_iqr(data, col)
-                    ax.plot(med.index, med.values, color=color,
-                            linewidth=1.6, linestyle=ls, label=label)
-                    ax.fill_between(med.index, q25.values, q75.values,
-                                    color=color, alpha=0.15)
+                    key = (variant, tag)
+                    curves[dataset][key] = _resample_med_iqr(sub, col, pop_size)
+                    colors[key] = color
+                    labels[key] = f"{variant}, {label}"
 
-                if ci == 0:
-                    ax.set_ylabel(variant, fontsize=9, fontweight="bold")
-                ax.grid(True, linewidth=0.4, alpha=0.5)
-                ax.tick_params(labelsize=8)
-                ax.set_ylim(bottom=0)
-
-            if ri == len(_VARIANTS) - 1:
-                for ci in range(len(metrics)):
-                    axes[ri, ci].set_xlabel("Generation", fontsize=9)
-
-        legend_handles = [
-            Line2D([0],[0], color=_C_DECAY, lw=2, ls="-",  label="decay cos2 (0.70->0.30)"),
-            Line2D([0],[0], color=_C_FIXED, lw=2, ls="--", label="fixed p_xo=0.70"),
-        ]
-        fig.legend(handles=legend_handles, loc="lower center", ncol=2,
-                   fontsize=9, framealpha=0.9, bbox_to_anchor=(0.5, -0.02))
-        fig.tight_layout(rect=[0, 0.04, 1, 1])
-        _save(fig, f"convergence_{dataset}")
+        fig = _grid_2x3(curves,
+                         f"Convergence — Cosine² decay (0.70->0.30) vs fixed $p_{{xo}}$=0.70 "
+                         f"vs baseline $p_{{xo}}$=0.0 — {ylabel}",
+                         ylabel, colors, labels, x_label="Evaluations", x_in_k=True)
+        _save(fig, f"convergence_grid_{col}")
 
 
 # ── Fig-2: operator dynamics + schedule overlay ───────────────────────────────
 
 def fig_operator_dynamics(df_decay):
-    for dataset in _DATASETS:
-        dec = df_decay[df_decay["dataset"] == dataset]
-        if dec.empty:
-            print(f"  [SKIP] op {dataset}")
-            continue
+    panels = [("rate", "Improvement rate (%)", True), ("n", "Applications per generation", False)]
 
-        fig, axes = plt.subplots(
-            len(_VARIANTS), 2,
-            figsize=(13, 3.6 * len(_VARIANTS)),
-            sharex=True,
-        )
-        fig.suptitle(
-            f"Operator dynamics under cosine² decay — {dataset.replace('_',' ')}",
-            fontsize=12, fontweight="bold", y=1.01,
-        )
-        axes[0, 0].set_title("Improvement rate (%)", fontsize=10, pad=4)
-        axes[0, 1].set_title("Applications per generation", fontsize=10, pad=4)
+    for suffix, ylabel, pct in panels:
+        curves, colors, labels = {}, {}, {}
+        for dataset in _DATASETS:
+            dec = df_decay[df_decay["dataset"] == dataset]
+            curves[dataset] = {}
+            if dec.empty:
+                continue
+            for variant in _VARIANTS:
+                sub = dec[dec["variant"] == variant]
+                for op in _OPS:
+                    med, q25, q75 = _pivot_med_iqr(sub, f"{op}_{suffix}")
+                    key = (variant, op)
+                    curves[dataset][key] = (med.index.values, med.values,
+                                             q25.values, q75.values)
+                    colors[key] = _OP_COLORS[op]
+                    labels[key] = f"{variant}, {_OP_LABELS[op]}"
 
-        for ri, variant in enumerate(_VARIANTS):
-            sub = dec[dec["variant"] == variant]
-            ax_rate  = axes[ri, 0]
-            ax_count = axes[ri, 1]
-            ax_rate.set_ylabel(variant, fontsize=9, fontweight="bold")
-
-            for op in _OPS:
-                color = _OP_COLORS[op]
-                label = _OP_LABELS[op]
-
-                med, q25, q75 = _pivot_med_iqr(sub, f"{op}_rate")
-                ax_rate.plot(med.index, med.values, color=color,
-                             linewidth=1.4, label=label)
-                ax_rate.fill_between(med.index, q25.values, q75.values,
-                                     color=color, alpha=0.15)
-
-                med_n, q25_n, q75_n = _pivot_med_iqr(sub, f"{op}_n")
-                ax_count.plot(med_n.index, med_n.values, color=color,
-                              linewidth=1.4, label=label)
-                ax_count.fill_between(med_n.index, q25_n.values, q75_n.values,
-                                      color=color, alpha=0.15)
-
-            # overlay schedule on right y-axis
-            for ax in (ax_rate, ax_count):
-                ax2 = ax.twinx()
-                ax2.plot(_GEN_RANGE, _SCHEDULE, color="grey",
-                         linewidth=1.2, linestyle=":", alpha=0.7)
-                ax2.set_ylim(0, 1)
-                ax2.set_ylabel("p_xo", fontsize=7, color="grey")
-                ax2.tick_params(axis="y", labelsize=7, colors="grey")
-
-            ax_rate.set_ylim(-2, 102)
-            ax_rate.yaxis.set_major_formatter(
-                plt.FuncFormatter(lambda v, _: f"{v:.0f}%"))
-            ax_rate.grid(True, linewidth=0.4, alpha=0.5)
-            ax_rate.tick_params(labelsize=8)
-
-            ax_count.set_ylim(bottom=0)
-            ax_count.grid(True, linewidth=0.4, alpha=0.5)
-            ax_count.tick_params(labelsize=8)
-
-            if ri == len(_VARIANTS) - 1:
-                for ax in (ax_rate, ax_count):
-                    ax.set_xlabel("Generation", fontsize=9)
-
-        op_handles = [Line2D([0],[0], color=_OP_COLORS[op], lw=2,
-                             label=_OP_LABELS[op]) for op in _OPS]
-        sched_handle = Line2D([0],[0], color="grey", lw=1.5, ls=":",
-                              label="p_xo schedule")
-        fig.legend(handles=op_handles + [sched_handle],
-                   loc="lower center", ncol=4,
-                   fontsize=9, framealpha=0.9, bbox_to_anchor=(0.5, -0.02))
-        fig.tight_layout(rect=[0, 0.04, 1, 1])
-        _save(fig, f"op_dynamics_{dataset}")
+        ylim = (-2, 102) if pct else None
+        fig = _grid_2x3(curves, f"Operator dynamics under cosine² decay — {ylabel}",
+                         ylabel, colors, labels, ylim=ylim, pct=pct)
+        _save(fig, f"op_dynamics_grid_{suffix}")
 
 
 # ── Fig-3: final-gen box plots (test RMSE) ───────────────────────────────────
@@ -353,11 +380,15 @@ if __name__ == "__main__":
     df_fixed = _load_log9(_FIXED_CSV)
     print(f"  {len(df_fixed)} rows")
 
+    print("Loading p_xo=0.0 baseline log (scramble_xo, xo_freq=None)...")
+    df_baseline = _load_baseline()
+    print(f"  {len(df_baseline)} rows")
+
     os.makedirs(_OUT, exist_ok=True)
     print(f"\nOutput -> {_OUT}\n")
 
     print("[1/4] Fitness convergence figures...")
-    fig_convergence(df_decay, df_fixed)
+    fig_convergence(df_decay, df_fixed, df_baseline)
 
     print("\n[2/4] Operator dynamics figures...")
     fig_operator_dynamics(df_decay)

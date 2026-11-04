@@ -1,0 +1,25 @@
+\begin{table}[htbp]
+\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lc|rrr}
+\toprule
+ &  & \multicolumn{3}{c}{Rank} \\
+Variant & Schedule & Train  & Test  & Model-Size  \\
+\midrule
+\multirow[c]{3}{*}{SLIM*1SIG} & baseline\_0.0 & \cellcolor[HTML]{FAAAA5} 2.5$\sim$ & \cellcolor[HTML]{FAAAA5} 3.0$\sim$ & \cellcolor[HTML]{FAAAA5} 2.5$\sim$ \\
+ & decay\_cos2 & \cellcolor[HTML]{D6E7AC} \textbf{2.0} & \cellcolor[HTML]{FFF3A7} 2.0$\sim$ & \cellcolor[HTML]{D6E7AC} \textbf{2.0} \\
+ & fixed\_0.7 & \cellcolor[HTML]{D6E7AC} 2.0$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{1.0} & \cellcolor[HTML]{D6E7AC} 2.0$\sim$ \\
+\midrule
+\multirow[c]{3}{*}{SLIM*ABS} & baseline\_0.0 & \cellcolor[HTML]{FAAAA5} 3.0$\sim$ & \cellcolor[HTML]{FAAAA5} 3.0* & \cellcolor[HTML]{FAAAA5} 3.0* \\
+ & decay\_cos2 & \cellcolor[HTML]{FFF3A7} 2.0$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{1.0} & \cellcolor[HTML]{AEDBB0} \textbf{1.0} \\
+ & fixed\_0.7 & \cellcolor[HTML]{AEDBB0} \textbf{1.5} & \cellcolor[HTML]{FFF3A7} 2.0$\sim$ & \cellcolor[HTML]{FFF3A7} 2.0* \\
+\midrule
+\multirow[c]{3}{*}{SLIM+2SIG} & baseline\_0.0 & \cellcolor[HTML]{AEDBB0} \textbf{1.0} & \cellcolor[HTML]{FFF3A7} \textbf{2.0} & \cellcolor[HTML]{FAAAA5} 3.0* \\
+ & decay\_cos2 & \cellcolor[HTML]{FFF3A7} 2.0$\sim$ & \cellcolor[HTML]{FFF3A7} 2.0$\sim$ & \cellcolor[HTML]{FFF3A7} 2.0$\sim$ \\
+ & fixed\_0.7 & \cellcolor[HTML]{FAAAA5} 2.5$\sim$ & \cellcolor[HTML]{FFF3A7} 2.0$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{1.0} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Median rank across datasets at final generation (1 = best of 3, ranked within each variant; no IQR). Cell shading: green = best, red = worst within each variant. Bold = best; $\sim$ = not significantly different from the best (Mann-Whitney U, $p \geq 0.05$); * = significantly different ($p < 0.05$).}
+\label{tab:decay_xo_ranking}
+\end{table}

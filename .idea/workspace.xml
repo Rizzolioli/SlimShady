@@ -6,11 +6,180 @@
   <component name="ChangeListManager">
     <list default="true" id="c91a114d-543f-446e-ac1b-472d99021d28" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/analysis/generate_decay_xo_figs.py" beforeDir="false" afterPath="$PROJECT_DIR$/main/analysis/generate_decay_xo_figs.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/analysis/generate_op_stats_figs.py" beforeDir="false" afterPath="$PROJECT_DIR$/main/analysis/generate_op_stats_figs.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/analysis/generate_report_figs.py" beforeDir="false" afterPath="$PROJECT_DIR$/main/analysis/generate_report_figs.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/analysis/generate_results_table.py" beforeDir="false" afterPath="$PROJECT_DIR$/main/analysis/generate_results_table.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/analysis/generate_stn_grids.py" beforeDir="false" afterPath="$PROJECT_DIR$/main/analysis/generate_stn_grids.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/evolution/prob_xo_concrete.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/evolution/prob_xo_concrete.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/evolution/prob_xo_energy.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/evolution/prob_xo_energy.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/evolution/prob_xo_instanbul.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/evolution/prob_xo_instanbul.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/evolution/prob_xo_ppb.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/evolution/prob_xo_ppb.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/evolution/prob_xo_resid_build_sale_price.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/evolution/prob_xo_resid_build_sale_price.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/evolution/prob_xo_toxicity.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/evolution/prob_xo_toxicity.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_bivar_clustering_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_bivar_clustering_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_bivar_clustering_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_bivar_clustering_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_bivar_genotype+hypercube_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_bivar_genotype+hypercube_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_bivar_genotype+hypercube_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_bivar_genotype+hypercube_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_fitness_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_fitness_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_fitness_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_fitness_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_stress_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_stress_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_stress_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/concrete/concrete_stress_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/concrete_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/concrete_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/concrete_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/concrete_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/concrete_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/concrete_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_bivar_clustering_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_bivar_clustering_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_bivar_clustering_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_bivar_clustering_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_bivar_genotype+hypercube_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_bivar_genotype+hypercube_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_bivar_genotype+hypercube_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_bivar_genotype+hypercube_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_fitness_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_fitness_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_fitness_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_fitness_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_stress_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_stress_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_stress_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/energy/energy_stress_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/energy_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/energy_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/energy_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/energy_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/energy_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/energy_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_bivar_clustering_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_bivar_clustering_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_bivar_clustering_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_bivar_clustering_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_bivar_genotype+hypercube_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_bivar_genotype+hypercube_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_bivar_genotype+hypercube_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_bivar_genotype+hypercube_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_fitness_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_fitness_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_fitness_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_fitness_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_stress_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_stress_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_stress_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/instanbul/instanbul_stress_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/instanbul_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/instanbul_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/instanbul_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/instanbul_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/instanbul_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/instanbul_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_bivar_clustering_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_bivar_clustering_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_bivar_clustering_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_bivar_clustering_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_bivar_genotype+hypercube_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_bivar_genotype+hypercube_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_bivar_genotype+hypercube_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_bivar_genotype+hypercube_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_fitness_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_fitness_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_fitness_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_fitness_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_stress_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_stress_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_stress_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/ppb/ppb_stress_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/ppb_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/ppb_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/ppb_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/ppb_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/ppb_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/ppb_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_bivar_clustering_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_bivar_clustering_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_bivar_clustering_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_bivar_clustering_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_bivar_genotype+hypercube_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_bivar_genotype+hypercube_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_bivar_genotype+hypercube_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_bivar_genotype+hypercube_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_fitness_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_fitness_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_fitness_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_fitness_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_stress_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_stress_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_stress_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price/resid_build_sale_price_stress_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/resid_build_sale_price_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_bivar_clustering_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_bivar_clustering_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_bivar_clustering_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_bivar_clustering_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_bivar_genotype+hypercube_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_bivar_genotype+hypercube_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_bivar_genotype+hypercube_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_bivar_genotype+hypercube_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_fitness_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_fitness_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_fitness_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_fitness_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_stress_node_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_stress_node_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_stress_tree_stn.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/toxicity/toxicity_stress_tree_stn.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/toxicity_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/toxicity_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/toxicity_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/toxicity_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns/toxicity_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns/toxicity_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/concrete_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/concrete_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/concrete_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/concrete_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/concrete_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/concrete_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/energy_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/energy_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/energy_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/energy_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/energy_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/energy_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/instanbul_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/instanbul_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/instanbul_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/instanbul_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/instanbul_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/instanbul_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/ppb_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/ppb_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/ppb_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/ppb_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/ppb_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/ppb_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/resid_build_sale_price_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/resid_build_sale_price_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/resid_build_sale_price_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/resid_build_sale_price_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/resid_build_sale_price_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/resid_build_sale_price_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/toxicity_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/toxicity_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/toxicity_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/toxicity_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/stns_test/toxicity_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/stns_test/toxicity_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/tables/pop_xo_table.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/tables/pop_xo_table.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex/tables/prob_xo_table.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex/tables/prob_xo_table.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/decay_xo/convergence_concrete.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/decay_xo/convergence_energy.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/decay_xo/convergence_instanbul.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/decay_xo/convergence_ppb.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/decay_xo/convergence_resid_build_sale_price.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/decay_xo/convergence_toxicity.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/decay_xo/op_dynamics_concrete.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/decay_xo/op_dynamics_energy.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/decay_xo/op_dynamics_instanbul.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/decay_xo/op_dynamics_ppb.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/decay_xo/op_dynamics_resid_build_sale_price.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/decay_xo/op_dynamics_toxicity.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/op_stats/op_stats_concrete.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/op_stats/op_stats_concrete.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/op_stats/op_stats_energy.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/op_stats/op_stats_energy.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/op_stats/op_stats_instanbul.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/op_stats/op_stats_instanbul.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/op_stats/op_stats_ppb.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/op_stats/op_stats_ppb.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/op_stats/op_stats_resid_build_sale_price.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/op_stats/op_stats_resid_build_sale_price.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/op_stats/op_stats_toxicity.png" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/op_stats/op_stats_toxicity.tex" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/concrete_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/concrete_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/concrete_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/concrete_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/concrete_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/concrete_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/energy_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/energy_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/energy_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/energy_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/energy_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/energy_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/instanbul_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/instanbul_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/instanbul_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/instanbul_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/instanbul_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/instanbul_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/ppb_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/ppb_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/ppb_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/ppb_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/ppb_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/ppb_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/resid_build_sale_price_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/resid_build_sale_price_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/resid_build_sale_price_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/resid_build_sale_price_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/resid_build_sale_price_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/resid_build_sale_price_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/toxicity_stn_bivar_genotype_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/toxicity_stn_bivar_genotype_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/toxicity_stn_fitness_clustering_node.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/toxicity_stn_fitness_clustering_node.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/latex_final/stns/toxicity_stn_stress_clustering_tree.tex" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/latex_final/stns/toxicity_stn_stress_clustering_tree.tex" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/main/log/settings_prob_xo.csv" beforeDir="false" afterPath="$PROJECT_DIR$/main/log/settings_prob_xo.csv" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CopilotChats">
+    <option name="panelChat">
+      <chat>
+        <option name="activeSessionId" value="5264747e-b268-468f-b2a2-0b86137bbede" />
+        <option name="sessions">
+          <session>
+            <option name="chatType" value="PANEL" />
+            <option name="id" value="5264747e-b268-468f-b2a2-0b86137bbede" />
+            <option name="modeId" value="Ask" />
+            <option name="modelType" value="builtin_family" />
+            <option name="modelValue" value="auto" />
+            <option name="targetType" value="LOCAL" />
+          </session>
+        </option>
+        <option name="type" value="PANEL" />
+      </chat>
+    </option>
+  </component>
+  <component name="CopilotPersistence">
+    <persistenceIdMap>
+      <entry key="_C:/Users/dfarinati/OneDrive - NOVAIMS/dottorato/SLIM-GSGP/SlimShady" value="2cjbBkUp5kdp0XEMkJMGl58eYII" />
+    </persistenceIdMap>
   </component>
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
@@ -43,7 +212,7 @@
   </component>
   <component name="GithubPullRequestsUISettings">{
   &quot;selectedUrlAndAccountId&quot;: {
-    &quot;url&quot;: &quot;https://github.com/Rizzolioli/SlimShady.git&quot;,
+    &quot;url&quot;: &quot;https://github.com/Rizzolioli/SlimShady&quot;,
     &quot;accountId&quot;: &quot;42e9619d-3970-453d-89c9-616e19f0a6a4&quot;
   }
 }</component>
@@ -120,31 +289,33 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Python.GSGPRegressor.executor": "Debug",
-    "Python.art_data_plot.executor": "Debug",
-    "Python.dataset_merger.executor": "Run",
-    "Python.grid_searcher.executor": "Run",
-    "Python.impact_study.executor": "Run",
-    "Python.main_slim.executor": "Run",
-    "Python.main_slim_chull.executor": "Run",
-    "Python.main_slim_chull_sshc.executor": "Run",
-    "Python.main_slim_feature_selection.executor": "Run",
-    "Python.main_slim_missing_values.executor": "Debug",
-    "Python.main_slim_missing_values_baseline.executor": "Run",
-    "Python.main_slim_mut_step_real_datasets.executor": "Run",
-    "Python.main_slim_sshc.executor": "Debug",
-    "Python.paper_vis.executor": "Run",
-    "Python.plot_datasets_target_distribution.executor": "Run",
-    "Python.results_study.executor": "Run",
-    "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "git-widget-placeholder": "Davide",
-    "last_opened_file_path": "C:/Users/dfarinati/OneDrive - NOVAIMS/dottorato/SLIM-GSGP/SlimShady/main",
-    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Python.GSGPRegressor.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.art_data_plot.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.dataset_merger.executor&quot;: &quot;Run&quot;,
+    &quot;Python.grid_searcher.executor&quot;: &quot;Run&quot;,
+    &quot;Python.impact_study.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main_slim.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main_slim_chull.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main_slim_chull_sshc.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main_slim_feature_selection.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main_slim_missing_values.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.main_slim_missing_values_baseline.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main_slim_mut_step_real_datasets.executor&quot;: &quot;Run&quot;,
+    &quot;Python.main_slim_sshc.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.paper_vis.executor&quot;: &quot;Run&quot;,
+    &quot;Python.plot_datasets_target_distribution.executor&quot;: &quot;Run&quot;,
+    &quot;Python.results_study.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;head-scrambling-xo&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/dfarinati/OneDrive - NOVAIMS/dottorato/SLIM-GSGP/SlimShady/main&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="C:\Users\dfarinati\OneDrive - NOVAIMS\dottorato\SLIM-GSGP\SlimShady\main" />
@@ -271,10 +442,10 @@
       <method v="2" />
     </configuration>
     <list>
-      <item itemvalue="Python.main_slim_feature_selection" />
-      <item itemvalue="Python.main_slim_missing_values" />
       <item itemvalue="Python.art_data_plot" />
       <item itemvalue="Python.impact_study" />
+      <item itemvalue="Python.main_slim_feature_selection" />
+      <item itemvalue="Python.main_slim_missing_values" />
       <item itemvalue="Python.paper_vis" />
     </list>
     <recent_temporary>
@@ -290,7 +461,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-975db3bf15a3-31b6be0877a2-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-241.18034.82" />
+        <option value="bundled-python-sdk-1f77c24022e5-d902c0275401-com.jetbrains.pycharm.community.sharedIndexes.bundled-PC-252.26830.99" />
       </set>
     </attachedChunks>
   </component>
@@ -354,7 +525,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/algorithms/SLIM_GSGP/slim_gsgp.py</url>
-          <line>141</line>
+          <line>145</line>
           <option name="timeStamp" value="6" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -426,5 +597,13 @@
         </state>
       </provider>
     </entry>
+  </component>
+  <component name="github-copilot-workspace">
+    <instructionFileLocations>
+      <option value=".github/instructions" />
+    </instructionFileLocations>
+    <promptFileLocations>
+      <option value=".github/prompts" />
+    </promptFileLocations>
   </component>
 </project>

@@ -1,0 +1,50 @@
+\begin{table}[!ht]
+\centering
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lccc|ccc|ccc}
+\toprule
+ & \multicolumn{3}{c|}{Train RMSE} & \multicolumn{3}{c|}{Test RMSE} & \multicolumn{3}{c}{Model Size} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Variant & baseline & fixed & decay & baseline & fixed & decay & baseline & fixed & decay \\
+\midrule
+ & \multicolumn{9}{c}{\textbf{concrete}} \\
+\midrule
++2SIG & \cellcolor[HTML]{FCCEA6} 10.08* & \cellcolor[HTML]{FAAAA5} 13.10* & \cellcolor[HTML]{FBBCA6} 12.55* & \cellcolor[HTML]{FCCEA6} 10.11* & \cellcolor[HTML]{FBBCA6} 12.72* & \cellcolor[HTML]{FAAAA5} 12.79* & \cellcolor[HTML]{FAAAA5} 15394* & \cellcolor[HTML]{FFF3A7} 2269* & \cellcolor[HTML]{FCCEA6} 2837* \\
+*ABS & \cellcolor[HTML]{EBEDA9} 8.31$\sim$ & \cellcolor[HTML]{C2E1AE} 8.13$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{7.61} & \cellcolor[HTML]{FFF3A7} 9.38$\sim$ & \cellcolor[HTML]{C2E1AE} 7.95$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{7.43} & \cellcolor[HTML]{EBEDA9} 2091* & \cellcolor[HTML]{C2E1AE} 1561$\sim$ & \cellcolor[HTML]{D6E7AC} 1832$\sim$ \\
+*1SIG & \cellcolor[HTML]{FEE1A6} 8.96* & \cellcolor[HTML]{FFF3A7} 8.94* & \cellcolor[HTML]{D6E7AC} 8.29$\sim$ & \cellcolor[HTML]{FEE1A6} 9.69$\sim$ & \cellcolor[HTML]{D6E7AC} 8.25$\sim$ & \cellcolor[HTML]{EBEDA9} 8.34$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{809} & \cellcolor[HTML]{FBBCA6} 9801* & \cellcolor[HTML]{FEE1A6} 2363$\sim$ \\
+\midrule
+ & \multicolumn{9}{c}{\textbf{energy}} \\
+\midrule
++2SIG & \cellcolor[HTML]{EBEDA9} 2.90$\sim$ & \cellcolor[HTML]{FAAAA5} 3.41* & \cellcolor[HTML]{FFF3A7} 2.97$\sim$ & \cellcolor[HTML]{EBEDA9} 3.28$\sim$ & \cellcolor[HTML]{FAAAA5} 3.71* & \cellcolor[HTML]{FCCEA6} 3.49$\sim$ & \cellcolor[HTML]{FAAAA5} 3445* & \cellcolor[HTML]{FCCEA6} 513* & \cellcolor[HTML]{FBBCA6} 971* \\
+*ABS & \cellcolor[HTML]{FBBCA6} 3.29$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{2.81} & \cellcolor[HTML]{D6E7AC} 2.89$\sim$ & \cellcolor[HTML]{FEE1A6} 3.32$\sim$ & \cellcolor[HTML]{C2E1AE} 3.04$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{3.01} & \cellcolor[HTML]{EBEDA9} 212$\sim$ & \cellcolor[HTML]{FEE1A6} 311* & \cellcolor[HTML]{D6E7AC} 194* \\
+*1SIG & \cellcolor[HTML]{C2E1AE} 2.82$\sim$ & \cellcolor[HTML]{FEE1A6} 3.06* & \cellcolor[HTML]{FCCEA6} 3.07* & \cellcolor[HTML]{D6E7AC} 3.06$\sim$ & \cellcolor[HTML]{FBBCA6} 3.49$\sim$ & \cellcolor[HTML]{FFF3A7} 3.30$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{115} & \cellcolor[HTML]{FFF3A7} 219* & \cellcolor[HTML]{C2E1AE} 137$\sim$ \\
+\midrule
+ & \multicolumn{9}{c}{\textbf{instanbul}} \\
+\midrule
++2SIG & \cellcolor[HTML]{C2E1AE} 0.0129* & \cellcolor[HTML]{EBEDA9} 0.0131* & \cellcolor[HTML]{FCCEA6} 0.0133* & \cellcolor[HTML]{FCCEA6} 0.0154$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{0.0144} & \cellcolor[HTML]{D6E7AC} 0.0147$\sim$ & \cellcolor[HTML]{FCCEA6} 476* & \cellcolor[HTML]{FAAAA5} 2915$\sim$ & \cellcolor[HTML]{EBEDA9} 247* \\
+*ABS & \cellcolor[HTML]{FEE1A6} 0.0133* & \cellcolor[HTML]{FAAAA5} 0.0135* & \cellcolor[HTML]{FBBCA6} 0.0134* & \cellcolor[HTML]{FFF3A7} 0.0150$\sim$ & \cellcolor[HTML]{EBEDA9} 0.0149$\sim$ & \cellcolor[HTML]{C2E1AE} 0.0147$\sim$ & \cellcolor[HTML]{FEE1A6} 355* & \cellcolor[HTML]{C2E1AE} 160$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{112} \\
+*1SIG & \cellcolor[HTML]{AEDBB0} \textbf{0.0119} & \cellcolor[HTML]{FFF3A7} 0.0132* & \cellcolor[HTML]{D6E7AC} 0.0131* & \cellcolor[HTML]{FAAAA5} 0.0166$\sim$ & \cellcolor[HTML]{FEE1A6} 0.0151$\sim$ & \cellcolor[HTML]{FBBCA6} 0.0157$\sim$ & \cellcolor[HTML]{FBBCA6} 859* & \cellcolor[HTML]{D6E7AC} 163$\sim$ & \cellcolor[HTML]{FFF3A7} 339* \\
+\midrule
+ & \multicolumn{9}{c}{\textbf{ppb}} \\
+\midrule
++2SIG & \cellcolor[HTML]{AEDBB0} \textbf{18.37} & \cellcolor[HTML]{FAAAA5} 39.49* & \cellcolor[HTML]{FEE1A6} 31.35* & \cellcolor[HTML]{AEDBB0} \textbf{32.84} & \cellcolor[HTML]{FCCEA6} 48.78$\sim$ & \cellcolor[HTML]{FEE1A6} 42.90$\sim$ & \cellcolor[HTML]{FAAAA5} 5195* & \cellcolor[HTML]{FEE1A6} 387* & \cellcolor[HTML]{FBBCA6} 647* \\
+*ABS & \cellcolor[HTML]{D6E7AC} 30.55* & \cellcolor[HTML]{FCCEA6} 31.75* & \cellcolor[HTML]{EBEDA9} 30.66* & \cellcolor[HTML]{FAAAA5} 58.03* & \cellcolor[HTML]{FFF3A7} 40.95$\sim$ & \cellcolor[HTML]{C2E1AE} 36.75* & \cellcolor[HTML]{FCCEA6} 395* & \cellcolor[HTML]{FFF3A7} 112* & \cellcolor[HTML]{EBEDA9} 110* \\
+*1SIG & \cellcolor[HTML]{FFF3A7} 31.05* & \cellcolor[HTML]{FBBCA6} 32.33* & \cellcolor[HTML]{C2E1AE} 30.47* & \cellcolor[HTML]{FBBCA6} 50.27* & \cellcolor[HTML]{D6E7AC} 38.61$\sim$ & \cellcolor[HTML]{EBEDA9} 39.30* & \cellcolor[HTML]{D6E7AC} 95* & \cellcolor[HTML]{C2E1AE} 33$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{29} \\
+\midrule
+ & \multicolumn{9}{c}{\textbf{resid build sale price}} \\
+\midrule
++2SIG & \cellcolor[HTML]{FAAAA5} 91.72* & \cellcolor[HTML]{FFF3A7} 46.63$\sim$ & \cellcolor[HTML]{FCCEA6} 52.57$\sim$ & \cellcolor[HTML]{FAAAA5} 99.88* & \cellcolor[HTML]{FCCEA6} 59.29$\sim$ & \cellcolor[HTML]{FEE1A6} 59.01$\sim$ & \cellcolor[HTML]{FAAAA5} 3867* & \cellcolor[HTML]{FCCEA6} 258* & \cellcolor[HTML]{FBBCA6} 409* \\
+*ABS & \cellcolor[HTML]{FEE1A6} 49.99$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{36.87} & \cellcolor[HTML]{C2E1AE} 37.64$\sim$ & \cellcolor[HTML]{FFF3A7} 56.85$\sim$ & \cellcolor[HTML]{C2E1AE} 36.30$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{29.40} & \cellcolor[HTML]{FFF3A7} 155* & \cellcolor[HTML]{FEE1A6} 228$\sim$ & \cellcolor[HTML]{EBEDA9} 153$\sim$ \\
+*1SIG & \cellcolor[HTML]{FBBCA6} 57.30$\sim$ & \cellcolor[HTML]{D6E7AC} 39.75$\sim$ & \cellcolor[HTML]{EBEDA9} 40.57$\sim$ & \cellcolor[HTML]{FBBCA6} 70.07$\sim$ & \cellcolor[HTML]{EBEDA9} 45.91$\sim$ & \cellcolor[HTML]{D6E7AC} 44.61$\sim$ & \cellcolor[HTML]{D6E7AC} 65$\sim$ & \cellcolor[HTML]{C2E1AE} 63$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{37} \\
+\midrule
+ & \multicolumn{9}{c}{\textbf{toxicity}} \\
+\midrule
++2SIG & \cellcolor[HTML]{FAAAA5} 2258.96* & \cellcolor[HTML]{FEE1A6} 1927.23$\sim$ & \cellcolor[HTML]{FFF3A7} 1892.48$\sim$ & \cellcolor[HTML]{FAAAA5} 2182.38$\sim$ & \cellcolor[HTML]{FEE1A6} 2071.65$\sim$ & \cellcolor[HTML]{C2E1AE} 1983.10$\sim$ & \cellcolor[HTML]{FAAAA5} 1630* & \cellcolor[HTML]{FEE1A6} 426$\sim$ & \cellcolor[HTML]{FFF3A7} 380* \\
+*ABS & \cellcolor[HTML]{FBBCA6} 2056.10* & \cellcolor[HTML]{D6E7AC} 1847.12$\sim$ & \cellcolor[HTML]{EBEDA9} 1863.76$\sim$ & \cellcolor[HTML]{EBEDA9} 2068.58$\sim$ & \cellcolor[HTML]{D6E7AC} 2028.82$\sim$ & \cellcolor[HTML]{FBBCA6} 2088.40$\sim$ & \cellcolor[HTML]{FBBCA6} 905* & \cellcolor[HTML]{FCCEA6} 631$\sim$ & \cellcolor[HTML]{EBEDA9} 305$\sim$ \\
+*1SIG & \cellcolor[HTML]{FCCEA6} 1989.94$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{1812.55} & \cellcolor[HTML]{C2E1AE} 1841.20$\sim$ & \cellcolor[HTML]{FFF3A7} 2069.76$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{1971.96} & \cellcolor[HTML]{FCCEA6} 2076.41$\sim$ & \cellcolor[HTML]{C2E1AE} 243$\sim$ & \cellcolor[HTML]{AEDBB0} \textbf{215} & \cellcolor[HTML]{D6E7AC} 281$\sim$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{Cosine\textsuperscript{2} $p_{xo}$ decay schedule vs.\ fixed $p_{xo}=0.7$ and standard-SLIM $p_{xo}=0.0$ baseline (pop=500, iter=400 for decay/fixed; 5 seeds): median at final generation. Each cell is colour-coded red (worst) to green (best) relative to every variant/schedule combination within the same dataset. Within each dataset, bold marks the best (variant, schedule) combination per metric; $\sim$ marks a combination not significantly different from the best (Mann-Whitney U, $p \geq 0.05$); * marks one that is significantly different ($p < 0.05$).}
+\label{tab:decay_xo}
+\end{table}

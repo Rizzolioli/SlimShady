@@ -20,3 +20,4 @@ utils/results_analyser.ipynb
 .idea/workspace.xml
 *.pkl
 main/log/results_baselines.csv.bak
+*.bak

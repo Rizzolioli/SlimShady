@@ -1,0 +1,54 @@
+\begin{longtable}{llllrrl}
+\caption{Cosine\textsuperscript{2} decay schedule (5 seeds): pairwise Mann-Whitney U test on test RMSE and model size at final generation. $p<0.05$ in bold.} \label{tab:decay_xo_variant_tests} \\
+\toprule
+Dataset & Variant A vs. B & Metric & Median A & Median B & $p$ \\
+\midrule
+\endfirsthead
+\toprule
+Dataset & Variant A vs. B & Metric & Median A & Median B & $p$ \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+concrete & SLIM*1SIG vs SLIM*ABS & Model Size & 2363.0000 & 1832.0000 & 1.0000 \\
+ & SLIM*1SIG vs SLIM*ABS & Test RMSE & 8.3362 & 7.4313 & 0.1508 \\
+ & SLIM*1SIG vs SLIM+2SIG & Model Size & 2363.0000 & 2837.0000 & 0.3095 \\
+ & SLIM*1SIG vs SLIM+2SIG & Test RMSE & 8.3362 & 12.7868 & \textbf{0.0079} \\
+ & SLIM*ABS vs SLIM+2SIG & Model Size & 1832.0000 & 2837.0000 & 0.4206 \\
+ & SLIM*ABS vs SLIM+2SIG & Test RMSE & 7.4313 & 12.7868 & \textbf{0.0079} \\
+\midrule
+energy & SLIM*1SIG vs SLIM*ABS & Model Size & 137.0000 & 194.0000 & 0.0556 \\
+ & SLIM*1SIG vs SLIM*ABS & Test RMSE & 3.3033 & 3.0116 & 0.3095 \\
+ & SLIM*1SIG vs SLIM+2SIG & Model Size & 137.0000 & 971.0000 & \textbf{0.0079} \\
+ & SLIM*1SIG vs SLIM+2SIG & Test RMSE & 3.3033 & 3.4861 & 0.0952 \\
+ & SLIM*ABS vs SLIM+2SIG & Model Size & 194.0000 & 971.0000 & \textbf{0.0079} \\
+ & SLIM*ABS vs SLIM+2SIG & Test RMSE & 3.0116 & 3.4861 & 0.1508 \\
+\midrule
+instanbul & SLIM*1SIG vs SLIM*ABS & Model Size & 339.0000 & 112.0000 & \textbf{0.0317} \\
+ & SLIM*1SIG vs SLIM*ABS & Test RMSE & 0.0157 & 0.0147 & 0.5476 \\
+ & SLIM*1SIG vs SLIM+2SIG & Model Size & 339.0000 & 247.0000 & 1.0000 \\
+ & SLIM*1SIG vs SLIM+2SIG & Test RMSE & 0.0157 & 0.0147 & 0.8413 \\
+ & SLIM*ABS vs SLIM+2SIG & Model Size & 112.0000 & 247.0000 & \textbf{0.0159} \\
+ & SLIM*ABS vs SLIM+2SIG & Test RMSE & 0.0147 & 0.0147 & 0.6905 \\
+\midrule
+ppb & SLIM*1SIG vs SLIM*ABS & Model Size & 29.0000 & 110.0000 & \textbf{0.0212} \\
+ & SLIM*1SIG vs SLIM*ABS & Test RMSE & 39.3032 & 36.7544 & 0.8413 \\
+ & SLIM*1SIG vs SLIM+2SIG & Model Size & 29.0000 & 647.0000 & \textbf{0.0079} \\
+ & SLIM*1SIG vs SLIM+2SIG & Test RMSE & 39.3032 & 42.9027 & 0.6905 \\
+ & SLIM*ABS vs SLIM+2SIG & Model Size & 110.0000 & 647.0000 & \textbf{0.0119} \\
+ & SLIM*ABS vs SLIM+2SIG & Test RMSE & 36.7544 & 42.9027 & 0.6905 \\
+\midrule
+resid_build_sale_price & SLIM*1SIG vs SLIM*ABS & Model Size & 37.0000 & 153.0000 & 0.0952 \\
+ & SLIM*1SIG vs SLIM*ABS & Test RMSE & 44.6123 & 29.4040 & 0.4206 \\
+ & SLIM*1SIG vs SLIM+2SIG & Model Size & 37.0000 & 409.0000 & \textbf{0.0079} \\
+ & SLIM*1SIG vs SLIM+2SIG & Test RMSE & 44.6123 & 59.0059 & 0.6905 \\
+ & SLIM*ABS vs SLIM+2SIG & Model Size & 153.0000 & 409.0000 & \textbf{0.0079} \\
+ & SLIM*ABS vs SLIM+2SIG & Test RMSE & 29.4040 & 59.0059 & 0.2222 \\
+\midrule
+toxicity & SLIM*1SIG vs SLIM*ABS & Model Size & 281.0000 & 305.0000 & 0.0556 \\
+ & SLIM*1SIG vs SLIM*ABS & Test RMSE & 2076.4128 & 2088.3979 & 0.8413 \\
+ & SLIM*1SIG vs SLIM+2SIG & Model Size & 281.0000 & 380.0000 & 0.0556 \\
+ & SLIM*1SIG vs SLIM+2SIG & Test RMSE & 2076.4128 & 1983.0970 & 0.6905 \\
+ & SLIM*ABS vs SLIM+2SIG & Model Size & 305.0000 & 380.0000 & 0.5476 \\
+ & SLIM*ABS vs SLIM+2SIG & Test RMSE & 2088.3979 & 1983.0970 & 0.4206 \\
+\end{longtable}
