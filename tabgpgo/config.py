@@ -104,6 +104,14 @@ class TabGPGOConfig:
     oms_bound: float = 1.0              # msl: OMS result clipped to [-oms_bound, oms_bound]
     oms_eps: float = 1e-4               # ms_eps: |OMS| below this cancels the mutation (ms=0)
     tournament_size: int = 2
+    # Head crossover (FreshPoolSLIM only; TensorSLIM never reads these): each
+    # offspring PAIR is produced by swapping random subtrees of two
+    # tournament-selected parents' head trees with probability p_xo; otherwise
+    # the usual inflate/deflate mutation (p_inflate/1-p_inflate) is applied.
+    # p_xo=0 (default) reproduces today's behavior exactly (no extra RNG draws).
+    # A child whose head would exceed max_head_depth is replaced by its parent.
+    p_xo: float = 0.0
+    max_head_depth: int | None = 17
     n_elites: int = 1
     n_runs: int = 1                     # seeds per variant
     variants: tuple = tuple(VARIANTS)

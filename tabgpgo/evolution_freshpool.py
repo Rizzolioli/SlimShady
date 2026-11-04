@@ -55,6 +55,8 @@ from .evolution import (Block, FreshBlock, FreshIndividual, PoolIndividual,
                         individual_semantics_sequential, wrapper_output)
 from .inference import semantics_from_tokens
 from .tree_pool import BOUND, evaluate_structure, generate_ramped_structures
+from algorithms.GP.operators.crossover_operators import crossover_trees
+from algorithms.GP.representations.tree_utils import flatten, tree_depth
 
 # Structure generation (create_grow_random_tree/create_full_random_tree) draws
 # from the global random/np.random modules with no injectable RNG -- today's
@@ -480,6 +482,49 @@ class FreshPoolSLIM:
             return self._finish_omt_inflate(parent, operator, self._omt_search(residual))
         return self._inflate_random(parent, operator)
 
+    # -- head crossover ---------------------------------------------------------
+
+    def _swap_head(self, parent, new_head, new_nodes):
+        """Child = parent with its head replaced by `new_head` (blocks kept).
+        O(1) incremental aggregate update when safe (all-sum blocks, or
+        all-mul blocks with a well-conditioned old head); otherwise a full
+        refold. The periodic elite resync bounds any residual float drift."""
+        old = torch.clamp(_raw_semantics(parent.head_structure, self.T_train, self.TERMINALS), -BOUND, BOUND)
+        new = torch.clamp(_raw_semantics(new_head, self.T_train, self.TERMINALS), -BOUND, BOUND)
+        ops = {b.operator for b in parent.blocks}
+        agg = None
+        if not ops or ops == {"sum"}:
+            agg = torch.clamp(parent.aggregate - old + new, -BOUND, BOUND)
+        elif ops == {"mul"} and bool((old.abs() > 1e-6).all()) and bool((parent.aggregate.abs() < BOUND).all()):
+            agg = torch.clamp(parent.aggregate / old * new, -BOUND, BOUND)
+        if agg is None or not bool(torch.isfinite(agg).all()):
+            agg = self._refold(new_head, parent.blocks)
+        return FreshIndividual(new_head, new_nodes, agg, list(parent.blocks))
+
+    def _head_xo(self, p1, p2):
+        """Subtree crossover on the two parents' head trees -> (child1, child2).
+        Returns copies of the parents when either head is a bare terminal or a
+        child would exceed cfg.max_head_depth (same depth-cap rule as the
+        SLIM head-XO operator)."""
+        h1, h2 = p1.head_structure, p2.head_structure
+        if not (isinstance(h1, tuple) and isinstance(h2, tuple)):
+            return self._swap_head(p1, h1, p1.head_nodes), self._swap_head(p2, h2, p2.head_nodes)
+        funcs = tree_pool.FUNCTIONS
+        with _TREE_GEN_LOCK:   # crossover picks points via the global `random`
+            random.seed(self.rng.getrandbits(31))
+            s1, s2 = crossover_trees(funcs)(h1, h2, p1.head_nodes, p2.head_nodes)
+        cap = self.cfg.max_head_depth
+        if cap is not None:
+            depth = tree_depth(funcs)
+            if depth(s1) > cap or depth(s2) > cap:
+                s1, s2 = h1, h2
+        n1 = len(list(flatten(s1))) if isinstance(s1, tuple) else 1
+        n2 = len(list(flatten(s2))) if isinstance(s2, tuple) else 1
+        c1 = p1 if s1 is h1 else self._swap_head(p1, s1, n1)
+        c2 = p2 if s2 is h2 else self._swap_head(p2, s2, n2)
+        return (FreshIndividual(c1.head_structure, c1.head_nodes, c1.aggregate, list(c1.blocks)),
+                FreshIndividual(c2.head_structure, c2.head_nodes, c2.aggregate, list(c2.blocks)))
+
     def _make_offspring(self, population, n_needed, gen, verbose):
         """Two-pass offspring creation for one generation's remaining
         n_needed slots (after elitism).
@@ -507,7 +552,17 @@ class FreshPoolSLIM:
         """
         slots = [None] * n_needed
         pending = []   # (slot_index, parent, operator, residual, seed)
-        for i in range(n_needed):
+        p_xo = self.cfg.p_xo
+        i = -1
+        while i + 1 < n_needed:
+            i += 1
+            if p_xo > 0 and self.rng.random() < p_xo:
+                c1, c2 = self._head_xo(self._tournament(population), self._tournament(population))
+                slots[i] = c1
+                if i + 1 < n_needed:
+                    i += 1
+                    slots[i] = c2
+                continue
             parent = self._tournament(population)
             if self.rng.random() < self.p_deflate:
                 slots[i] = self._deflate(parent)
