@@ -23,3 +23,5 @@ utils/results_analyser.ipynb
 /main/log/tabgpgo_aux_artifacts/aux_0
 /main/log/tabgpgo_aux_artifacts/aux_1
 main/log/tabgpgo_tabpfn_artifacts/tabpfn_pool_bundle.pkl
+main/log/latex/stns/concrete/concrete_bivar_clustering_node_stn.tex.bak
+*.bak
