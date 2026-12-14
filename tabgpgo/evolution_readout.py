@@ -57,7 +57,8 @@ class ReadoutSLIM(FreshPoolSLIM):
 
     def __init__(self, cfg, variant, T_train, T_val, y_target, val_targets, val_y_stats,
                  TERMINALS, seed, *, n_per_dataset, max_blocks=32, lam=1e-2,
-                 inner_train_frac=0.8, monitor=None, include_raw=True, **kw):
+                 inner_train_frac=0.8, monitor=None, include_raw=True, p_bxo=0.0,
+                 fixed_k=None, sweep_every=0, **kw):
         wrapper, operator = variant
         if operator != "sum":
             raise ValueError("ReadoutSLIM needs operator='sum' (the readout is linear in the blocks)")
@@ -77,6 +78,19 @@ class ReadoutSLIM(FreshPoolSLIM):
         self.lam = float(lam)
         self.include_raw = bool(include_raw)
         self.monitor = monitor   # (T, y) of whole held-out synthetic datasets, or None
+        # term crossover: probability that an offspring slot is filled by
+        # _block_xo (a random mix of two tournament parents' blocks)
+        self.p_bxo = float(p_bxo)
+        # fixed basis size: individuals grow to exactly fixed_k blocks, after
+        # which every mutation is a swap (drop one block, add a fresh one)
+        self.fixed_k = int(fixed_k) if fixed_k else None
+        if self.fixed_k:
+            self.max_blocks = self.fixed_k
+        # forced diversity: every sweep_every generations, replace the worst
+        # cfg.stagnation_replace_frac of the population with fresh
+        # individuals, regardless of stagnation (the patience-based sweep
+        # rarely fires here: the elite keeps "improving" on the active chunk)
+        self.sweep_every = int(sweep_every or 0)
         self.algo = f"READOUT_{self.algo}_kmax{self.max_blocks}"
 
     # -- features --------------------------------------------------------------
@@ -141,11 +155,70 @@ class ReadoutSLIM(FreshPoolSLIM):
         return child
 
     def _inflate_random(self, parent, operator):
+        if self.fixed_k:
+            return self._fixed_k_mutation(parent)
         if len(parent.blocks) >= self.max_blocks:
             return self._deflate(parent)
         return super()._inflate_random(parent, operator)
 
     def _deflate(self, parent):
+        if self.fixed_k:
+            return self._fixed_k_mutation(parent)
+        return self._drop_block(parent)
+
+    def _fixed_k_mutation(self, parent):
+        """fixed_k mode: below fixed_k blocks, add one; at fixed_k, swap one
+        (drop a random block, then add a fresh reservoir block). Uses at most
+        two reservoir trees, within _worst_case_demand's per-slot budget."""
+        base = self._drop_block(parent) if len(parent.blocks) >= self.fixed_k else parent
+        return FreshPoolSLIM._inflate_random(self, base, "sum")
+
+    def _block_xo(self, p1, p2):
+        """Term crossover: the child keeps p1's head and takes each block of
+        either parent with probability 1/2 (at most max_blocks, at least one
+        when the parents have any). Feature columns are copied from the
+        parents' caches, so no tree is re-evaluated."""
+        F1, F2 = self._feats(p1), self._feats(p2)
+        pool = [(b, F1[:, i + 1]) for i, b in enumerate(p1.blocks)]
+        pool += [(b, F2[:, i + 1]) for i, b in enumerate(p2.blocks)]
+        chosen = [t for t in pool if self.rng.random() < 0.5]
+        if not chosen and pool:
+            chosen = [self.rng.choice(pool)]
+        if len(chosen) > self.max_blocks:
+            chosen = self.rng.sample(chosen, self.max_blocks)
+        child = FreshIndividual(p1.head_structure, p1.head_nodes, p1.aggregate,
+                                [b for b, _ in chosen])
+        child.features = torch.stack([F1[:, 0], *[c for _, c in chosen]], dim=1)
+        return child
+
+    def _make_offspring(self, population, n_needed, gen, verbose):
+        n_bxo = sum(self.rng.random() < self.p_bxo for _ in range(n_needed)) if self.p_bxo > 0 else 0
+        children = [self._block_xo(self._tournament(population), self._tournament(population))
+                    for _ in range(n_bxo)]
+        if n_needed - n_bxo > 0:
+            children += super()._make_offspring(population, n_needed - n_bxo, gen, verbose)
+        return children
+
+    def _check_stagnation(self, population, gen):
+        super()._check_stagnation(population, gen)
+        if self.sweep_every and gen % self.sweep_every == 0:
+            self._sweep_stagnant(population, gen)
+
+    def _head_xo(self, p1, p2):
+        """Base head crossover, but the children keep their parent's feature
+        cache with only the head column recomputed (the base wraps children
+        in fresh FreshIndividuals, which would force a full recompute)."""
+        c1, c2 = super()._head_xo(p1, p2)
+        for c, p in ((c1, p1), (c2, p2)):
+            F = self._feats(p)
+            if c.head_structure is not p.head_structure:
+                F = F.clone()
+                F[:, 0] = torch.clamp(_raw_semantics(c.head_structure, self.T_train, self.TERMINALS),
+                                      -BOUND, BOUND)
+            c.features = F
+        return c1, c2
+
+    def _drop_block(self, parent):
         F = self._feats(parent)
         if not parent.blocks:
             child = FreshIndividual(parent.head_structure, parent.head_nodes,

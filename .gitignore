@@ -31,3 +31,4 @@ main/log/latex/stns/concrete/concrete_bivar_clustering_node_stn.tex.bak
 /main/log/tabgpgo_dims_artifacts/
 /main/log/tabgpgo_dims_checkpoints/
 /main/log/tabgpgo_dims_runs/*/registry.pkl
+*.pyc
