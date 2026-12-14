@@ -1,0 +1,125 @@
+{
+  "algo": "READOUT_SLIM+MIX_k32_lam0.01_D32_sw25_pat5_fn-full_extended_const-small_ints_ogens5000_pop200_dim100",
+  "wrapper": "mix",
+  "operator": "sum",
+  "seed": 1,
+  "head_idx": 0,
+  "blocks": [
+    [
+      1,
+      2,
+      1.0,
+      "sig2",
+      "sum"
+    ],
+    [
+      3,
+      null,
+      1.0,
+      "abs",
+      "sum"
+    ],
+    [
+      4,
+      null,
+      1.0,
+      "abs",
+      "sum"
+    ],
+    [
+      5,
+      null,
+      1.0,
+      "sig1",
+      "sum"
+    ],
+    [
+      6,
+      null,
+      1.0,
+      "sig1",
+      "sum"
+    ]
+  ],
+  "head_structure": [
+    "abs",
+    "z57"
+  ],
+  "block_structures": [
+    [
+      [
+        "add",
+        [
+          "square",
+          [
+            "divide",
+            "constant_4",
+            "constant__1"
+          ]
+        ],
+        [
+          "multiply",
+          [
+            "reciprocal",
+            "constant_3"
+          ],
+          [
+            "tan",
+            "constant__1"
+          ]
+        ]
+      ],
+      [
+        "cube",
+        "constant_3"
+      ]
+    ],
+    [
+      [
+        "cube",
+        [
+          "square",
+          [
+            "sin",
+            [
+              "add",
+              "z88",
+              "z52"
+            ]
+          ]
+        ]
+      ],
+      null
+    ],
+    [
+      [
+        "sqrt",
+        "z77"
+      ],
+      null
+    ],
+    [
+      [
+        "add",
+        "z52",
+        "z93"
+      ],
+      null
+    ],
+    [
+      [
+        "sqrt",
+        [
+          "cube",
+          "z86"
+        ]
+      ],
+      null
+    ]
+  ],
+  "fitness": 0.6013907790184021,
+  "nodes_count": 69,
+  "expression": "abs(z57) + 1*(sigmoid((square((4 / -1)) + (reciprocal(3) * tan(-1)))) - sigmoid(cube(3))) + 1*(1 - 2/(1 + abs(cube(square(sin((z88 + z52))))))) + 1*(1 - 2/(1 + abs(sqrt(z77)))) + 1*(2*sigmoid((z52 + z93)) - 1) + 1*(2*sigmoid(sqrt(cube(z86))) - 1)",
+  "ls_a": 0.0,
+  "ls_b": 1.0
+}

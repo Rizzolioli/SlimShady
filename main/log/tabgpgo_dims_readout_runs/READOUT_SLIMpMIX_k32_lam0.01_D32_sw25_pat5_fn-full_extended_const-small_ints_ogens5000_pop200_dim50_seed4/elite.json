@@ -1,0 +1,89 @@
+{
+  "algo": "READOUT_SLIM+MIX_k32_lam0.01_D32_sw25_pat5_fn-full_extended_const-small_ints_ogens5000_pop200_dim50",
+  "wrapper": "mix",
+  "operator": "sum",
+  "seed": 4,
+  "head_idx": 0,
+  "blocks": [
+    [
+      1,
+      2,
+      1.0,
+      "sig2",
+      "sum"
+    ],
+    [
+      3,
+      null,
+      1.0,
+      "sig1",
+      "sum"
+    ]
+  ],
+  "head_structure": [
+    "subtract",
+    [
+      "add",
+      [
+        "log",
+        [
+          "square",
+          "z13"
+        ]
+      ],
+      [
+        "exp",
+        [
+          "cos",
+          "z37"
+        ]
+      ]
+    ],
+    [
+      "cube",
+      [
+        "tanh",
+        [
+          "square",
+          "z36"
+        ]
+      ]
+    ]
+  ],
+  "block_structures": [
+    [
+      [
+        "cos",
+        "z42"
+      ],
+      [
+        "cos",
+        "z28"
+      ]
+    ],
+    [
+      [
+        "cos",
+        [
+          "tan",
+          [
+            "cos",
+            [
+              "exp",
+              [
+                "tan",
+                "z11"
+              ]
+            ]
+          ]
+        ]
+      ],
+      null
+    ]
+  ],
+  "fitness": 0.4256385862827301,
+  "nodes_count": 35,
+  "expression": "((log(square(z13)) + exp(cos(z37))) - cube(tanh(square(z36)))) + 1*(sigmoid(cos(z42)) - sigmoid(cos(z28))) + 1*(2*sigmoid(cos(tan(cos(exp(tan(z11)))))) - 1)",
+  "ls_a": 0.0,
+  "ls_b": 1.0
+}

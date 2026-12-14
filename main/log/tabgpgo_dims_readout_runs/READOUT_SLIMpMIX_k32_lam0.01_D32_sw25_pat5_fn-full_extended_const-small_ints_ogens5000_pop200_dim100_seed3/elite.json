@@ -1,0 +1,167 @@
+{
+  "algo": "READOUT_SLIM+MIX_k32_lam0.01_D32_sw25_pat5_fn-full_extended_const-small_ints_ogens5000_pop200_dim100",
+  "wrapper": "mix",
+  "operator": "sum",
+  "seed": 3,
+  "head_idx": 0,
+  "blocks": [
+    [
+      1,
+      2,
+      1.0,
+      "sig2",
+      "sum"
+    ],
+    [
+      3,
+      null,
+      1.0,
+      "sig1",
+      "sum"
+    ],
+    [
+      4,
+      null,
+      1.0,
+      "abs",
+      "sum"
+    ],
+    [
+      5,
+      null,
+      1.0,
+      "abs",
+      "sum"
+    ],
+    [
+      6,
+      null,
+      1.0,
+      "sig1",
+      "sum"
+    ]
+  ],
+  "head_structure": [
+    "subtract",
+    "z59",
+    "z80"
+  ],
+  "block_structures": [
+    [
+      [
+        "log",
+        "z90"
+      ],
+      [
+        "tanh",
+        "z14"
+      ]
+    ],
+    [
+      [
+        "tanh",
+        [
+          "abs",
+          [
+            "add",
+            [
+              "log",
+              "z98"
+            ],
+            [
+              "cube",
+              "z24"
+            ]
+          ]
+        ]
+      ],
+      null
+    ],
+    [
+      [
+        "multiply",
+        "constant_5",
+        "z46"
+      ],
+      null
+    ],
+    [
+      [
+        "divide",
+        [
+          "sqrt",
+          [
+            "tanh",
+            [
+              "divide",
+              [
+                "cube",
+                "z29"
+              ],
+              [
+                "log",
+                "z74"
+              ]
+            ]
+          ]
+        ],
+        [
+          "sqrt",
+          [
+            "exp",
+            [
+              "exp",
+              [
+                "divide",
+                "z60",
+                "z61"
+              ]
+            ]
+          ]
+        ]
+      ],
+      null
+    ],
+    [
+      [
+        "tan",
+        [
+          "add",
+          [
+            "sqrt",
+            [
+              "sin",
+              [
+                "sqrt",
+                "z18"
+              ]
+            ]
+          ],
+          [
+            "multiply",
+            [
+              "abs",
+              [
+                "square",
+                "z25"
+              ]
+            ],
+            [
+              "reciprocal",
+              [
+                "square",
+                "z33"
+              ]
+            ]
+          ]
+        ]
+      ],
+      null
+    ]
+  ],
+  "fitness": 0.49486178159713745,
+  "nodes_count": 85,
+  "expression": "(z59 - z80) + 1*(sigmoid(log(z90)) - sigmoid(tanh(z14))) + 1*(2*sigmoid(tanh(abs((log(z98) + cube(z24))))) - 1) + 1*(1 - 2/(1 + abs((5 * z46)))) + 1*(1 - 2/(1 + abs((sqrt(tanh((cube(z29) / log(z74)))) / sqrt(exp(exp((z60 / z61)))))))) + 1*(2*sigmoid(tan((sqrt(sin(sqrt(z18))) + (abs(square(z25)) * reciprocal(square(z33)))))) - 1)",
+  "ls_a": 0.0,
+  "ls_b": 1.0
+}

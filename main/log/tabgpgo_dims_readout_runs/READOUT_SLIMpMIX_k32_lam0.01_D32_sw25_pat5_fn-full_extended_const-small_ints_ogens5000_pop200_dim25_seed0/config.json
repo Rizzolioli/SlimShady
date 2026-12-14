@@ -1,0 +1,103 @@
+{
+  "device": "auto",
+  "prior_backend": "tabpfn_v1",
+  "n_synth_datasets": 1000,
+  "n_rows": 500,
+  "max_features": 100,
+  "min_features": 2,
+  "data_seed": 42,
+  "val_datasets": [
+    "581_fri_c3_500_25",
+    "582_fri_c1_500_25",
+    "584_fri_c4_500_25",
+    "586_fri_c3_1000_25",
+    "589_fri_c2_1000_25"
+  ],
+  "reducer": "pca",
+  "val_seed": 1,
+  "ae_hidden": 256,
+  "latent_dim": 512,
+  "ae_epochs": 50,
+  "ae_batch": 4096,
+  "ae_lr": 0.001,
+  "ae_aux_weight": 0.0,
+  "pool_size": 5000,
+  "pool_dtype": "float32",
+  "init_depth": 6,
+  "p_c": 0.15,
+  "pop_size": 200,
+  "n_gens": 5000,
+  "p_inflate": 0.5,
+  "ms_lo": 0.0,
+  "ms_hi": 1.0,
+  "ms_hi_values": [
+    1.0,
+    10.0,
+    100.0,
+    "oms"
+  ],
+  "oms_bound": 1.0,
+  "oms_eps": 0.0001,
+  "tournament_size": 2,
+  "p_xo": 0.0,
+  "max_head_depth": 17,
+  "n_elites": 5,
+  "n_runs": 1,
+  "variants": [
+    [
+      "sig2",
+      "sum"
+    ],
+    [
+      "sig2",
+      "mul"
+    ],
+    [
+      "sig1",
+      "sum"
+    ],
+    [
+      "sig1",
+      "mul"
+    ],
+    [
+      "abs",
+      "sum"
+    ],
+    [
+      "abs",
+      "mul"
+    ],
+    [
+      "mix",
+      "sum"
+    ],
+    [
+      "mix",
+      "mul"
+    ],
+    [
+      "mix",
+      "mix"
+    ]
+  ],
+  "max_workers": 4,
+  "stagnation_patience": 5,
+  "stagnation_replace_frac": 0.5,
+  "stagnation_patience_values": [
+    null,
+    5,
+    10,
+    50
+  ],
+  "resync_elite_every": 25,
+  "val_metrics_every": 25,
+  "omt_frac": 0.0,
+  "omt_pop_size": 100,
+  "omt_gens": 10,
+  "omt_max_workers": 4,
+  "log_path": "C:\\Users\\farinati.davide\\SlimShady\\main\\log\\tabgpgo_dims_readout_results.csv",
+  "run_dir_base": "C:\\Users\\farinati.davide\\SlimShady\\main\\log\\tabgpgo_dims_readout_runs",
+  "artifacts_dir": "C:\\Users\\farinati.davide\\SlimShady\\main\\log\\tabgpgo_dims_readout_artifacts",
+  "reuse_artifacts": true
+}

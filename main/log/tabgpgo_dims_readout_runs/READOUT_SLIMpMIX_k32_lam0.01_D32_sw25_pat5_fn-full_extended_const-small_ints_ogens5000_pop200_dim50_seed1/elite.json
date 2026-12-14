@@ -1,0 +1,94 @@
+{
+  "algo": "READOUT_SLIM+MIX_k32_lam0.01_D32_sw25_pat5_fn-full_extended_const-small_ints_ogens5000_pop200_dim50",
+  "wrapper": "mix",
+  "operator": "sum",
+  "seed": 1,
+  "head_idx": 0,
+  "blocks": [
+    [
+      1,
+      null,
+      1.0,
+      "sig1",
+      "sum"
+    ],
+    [
+      2,
+      null,
+      1.0,
+      "sig1",
+      "sum"
+    ],
+    [
+      3,
+      4,
+      1.0,
+      "sig2",
+      "sum"
+    ],
+    [
+      5,
+      null,
+      1.0,
+      "abs",
+      "sum"
+    ]
+  ],
+  "head_structure": [
+    "square",
+    "z11"
+  ],
+  "block_structures": [
+    [
+      [
+        "sin",
+        [
+          "tanh",
+          "z10"
+        ]
+      ],
+      null
+    ],
+    [
+      [
+        "sin",
+        [
+          "subtract",
+          "constant_3",
+          "constant__1"
+        ]
+      ],
+      null
+    ],
+    [
+      [
+        "divide",
+        [
+          "reciprocal",
+          "z23"
+        ],
+        [
+          "subtract",
+          "z23",
+          "z48"
+        ]
+      ],
+      [
+        "square",
+        "constant_4"
+      ]
+    ],
+    [
+      [
+        "tanh",
+        "z43"
+      ],
+      null
+    ]
+  ],
+  "fitness": 0.6587664484977722,
+  "nodes_count": 50,
+  "expression": "square(z11) + 1*(2*sigmoid(sin(tanh(z10))) - 1) + 1*(2*sigmoid(sin((3 - -1))) - 1) + 1*(sigmoid((reciprocal(z23) / (z23 - z48))) - sigmoid(square(4))) + 1*(1 - 2/(1 + abs(tanh(z43))))",
+  "ls_a": 0.0,
+  "ls_b": 1.0
+}
