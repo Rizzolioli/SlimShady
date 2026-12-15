@@ -10,12 +10,22 @@ import random
 import numpy as np
 import torch
 
-from . import simple_scm, tabpfn_v1
+from . import simple_scm, sparse_nl, tabpfn_v1
 
 _BACKENDS = {
     "tabpfn_v1": tabpfn_v1.generate_dataset,
     "simple_scm": simple_scm.generate_dataset,
+    "sparse_nl": sparse_nl.generate_dataset,
 }
+
+
+def _mix_sparse(n_rows, n_features):
+    """50/50 per dataset: a TabPFN-v1 prior task or a sparse nonlinear one."""
+    backend = "sparse_nl" if random.random() < 0.5 else "tabpfn_v1"
+    return _BACKENDS[backend](n_rows, n_features)
+
+
+_BACKENDS["mix_sparse"] = _mix_sparse
 
 
 def generate_datasets(n_datasets, n_rows, max_features, min_features, seed,

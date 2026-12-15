@@ -10,6 +10,14 @@ Settings (each vs. `base`, the readout defaults at the same generation budget):
              fresh individuals every 10 generations (the patience-5 sweep in
              `base` effectively never fires: the elite keeps improving on the
              active task chunk, and each chunk switch resets the counter)
+  sparse_mi  fixk_D128 trained on the sparse nonlinear prior (tabgpgo/prior/
+             sparse_nl.py) with every dataset's columns sorted by mutual
+             information with the target (tabgpgo.readout.relevance_order,
+             computed on train rows only: the inner-train rows of each
+             synthetic dataset, the train split of each test set). The only
+             setup where synthetic score predicted real score at dims 5 and 25
+             (main/tabgpgo_dims_basis_corr.py: Spearman +0.28 / +0.33).
+             Its eval adds a matching random_basis_mi control.
   fixk_D128  basis fixed at 32 blocks (grow to 32, then swap mutations only)
              + 128 synthetic datasets per chunk (less noisy fitness)
 
@@ -42,10 +50,12 @@ import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import time
+
 import pandas as pd
 import torch
 
-from main_tabgpgo_dims import Paths, _EncoderStub, _score
+from main_tabgpgo_dims import Paths, _EncoderStub, _score, build_pool
 from main_tabgpgo_dims_readout import (CONSTANT_SET_NAME, FUNCTION_SET_NAME, HPT_OVERRIDES,
                                        POOL_VERIFY_BUDGET_BYTES, VARIANT, _design,
                                        _random_basis, _random_basis_terms, prepare_dim)
@@ -55,18 +65,22 @@ from tabgpgo.evolution_freshpool import RunInterrupted, build_adapter, to_regist
 from tabgpgo.evolution_readout import ReadoutSLIM
 from tabgpgo.inference import block_raw_terms, reconstruct_expression, save_run, verify_inference
 from tabgpgo.pmlb_sets import get_test_sets, standardize
-from tabgpgo.readout import ridge_readout
+from tabgpgo.preprocessing import zscore
+from tabgpgo.prior import generate_datasets
+from tabgpgo.readout import relevance_order, ridge_readout
 from tabgpgo.tree_pool import make_terminals
 from utils.utils import train_test_split
 
 CHECKPOINT_EVERY = 250
-BASE = dict(p_xo=0.0, p_bxo=0.0, patience=5, sweep_every=0, fixed_k=None, tasks_per_chunk=32)
+BASE = dict(p_xo=0.0, p_bxo=0.0, patience=5, sweep_every=0, fixed_k=None, tasks_per_chunk=32,
+            backend="tabpfn_v1", reorder="none")
 SETTINGS = {
     "base":      {},
     "hxo":       dict(p_xo=0.2),
     "bxo":       dict(p_bxo=0.3),
     "sweep10":   dict(sweep_every=10),
     "fixk_D128": dict(fixed_k="max", tasks_per_chunk=128),   # "max" -> --max-blocks
+    "sparse_mi": dict(fixed_k="max", tasks_per_chunk=128, backend="sparse_nl", reorder="mi"),
 }
 
 
@@ -84,6 +98,52 @@ def setting_args(args, name):
 
 def run_tag(a, n, seed):
     return f"{a.setting}_k{a.max_blocks}_gens{a.gens}_pop{a.pop}_dim{n}_seed{seed}"
+
+
+def build_pool_setting(a, paths, n, verbose=True):
+    """Synthetic pool for a setting. The default (tabpfn_v1, no reordering)
+    is the shared main_tabgpgo_dims cache; otherwise the pool is generated
+    with a.backend (same seed 42) and, if a.reorder, each dataset's columns
+    are sorted by relevance computed on its inner-train rows (the first 80%,
+    the rows ReadoutSLIM fits its readout on). Cached per backend/reorder."""
+    if a.backend == "tabpfn_v1" and a.reorder == "none":
+        return build_pool(a, paths, n, verbose)
+    os.makedirs(paths.artifacts, exist_ok=True)
+    f = os.path.join(paths.artifacts,
+                     f"pool_dim{n}_{a.n_synth}x{a.n_rows}_{a.backend}_reorder-{a.reorder}.pt")
+    if os.path.exists(f):
+        if verbose:
+            print(f"[cached] dim {n} synthetic pool <- {os.path.basename(f)}")
+        d = torch.load(f, weights_only=True)
+        return d["X"], d["y"]
+    t0 = time.time()
+    n_fit = int(round(0.8 * a.n_rows))
+    xs, ys = [], []
+    for X, y in generate_datasets(a.n_synth, a.n_rows, n, n, seed=42, backend=a.backend):
+        X, y = zscore(X)[0].float(), zscore(y.reshape(-1, 1))[0].flatten().float()
+        if a.reorder != "none":
+            X = X[:, relevance_order(X[:n_fit], y[:n_fit], a.reorder)]
+        xs.append(X)
+        ys.append(y)
+    X, y = torch.cat(xs), torch.cat(ys)
+    torch.save({"X": X, "y": y}, f)
+    if verbose:
+        print(f"[computed] dim {n} {a.backend}/reorder-{a.reorder} pool {tuple(X.shape)} "
+              f"in {time.time() - t0:.1f}s")
+    return X, y
+
+
+def reorder_tracking_sets(sets, method):
+    """Column-sort each test set for the per-generation tracking, using the
+    same 80% rows ReadoutSLIM.elite_val_metrics fits on (perm seed 0)."""
+    out = {}
+    for name, s in sets.items():
+        X, y = s["X"], s["y"]
+        perm = torch.randperm(X.shape[0], generator=torch.Generator().manual_seed(0))
+        tr = perm[:max(2, int(round(0.8 * X.shape[0])))]
+        order = relevance_order(X[tr], y[tr], method)
+        out[name] = {**s, "X": X[:, order]}
+    return out
 
 
 def _run_seed(a, paths, ctx, n, seed, unique_run_id, p_c):
@@ -141,7 +201,8 @@ def _run_seed(a, paths, ctx, n, seed, unique_run_id, p_c):
     mon_rmse, mon_r2 = opt._global_pool_metrics()
     with open(os.path.join(run_dir, "elite.pkl"), "wb") as fh:
         pickle.dump({"pi": pi, "registry": registry, "fitness": elite.fitness, "dim": n,
-                     "seed": seed, "setting": a.setting, "include_raw": True, "lam": a.lam}, fh)
+                     "seed": seed, "setting": a.setting, "include_raw": True, "lam": a.lam,
+                     "backend": a.backend, "reorder": a.reorder}, fh)
     print(f"[{tag}] done: monitor_rmse={mon_rmse:.4f} monitor_median_R2={mon_r2:.3f} "
           f"blocks={len(elite.blocks)}")
     return {"run_id": unique_run_id, "setting": a.setting, "dim": n, "seed": seed,
@@ -158,7 +219,10 @@ def stage_evolve(args, paths):
         for n in args.dims:
             for name in args.settings:
                 a = setting_args(args, name)
-                ctx = prepare_dim(a, paths, n, device, verbose=(name == args.settings[0]))
+                ctx = prepare_dim(a, paths, n, device, verbose=(name == args.settings[0]),
+                                  pool_fn=build_pool_setting)
+                if a.reorder != "none":
+                    ctx["sets"] = reorder_tracking_sets(ctx["sets"], a.reorder)
                 for seed in range(args.seed_start, args.seed_start + args.seeds):
                     row = _run_seed(a, paths, ctx, n, seed, unique_run_id, p_c)
                     if row:
@@ -188,6 +252,7 @@ def stage_eval(args, paths):
                         elites.append(pickle.load(fh))
             seeds = sorted({el["seed"] for el in elites}) or list(range(args.seeds))
             bases = {s: _random_basis(args.max_blocks, terminals, p_c, 10_000 + s) for s in seeds}
+            reorders = sorted({el.get("reorder", "none") for el in elites} - {"none"})
             print(f"dim {n}: {len(elites)} elites over settings {args.settings}")
             for dname, s in sets.items():
                 for split in range(args.splits):
@@ -201,16 +266,24 @@ def stage_eval(args, paths):
                         rows.append({**base, "method": method, "seed": seed, "blocks": blocks,
                                      "rmse_raw": rm, "r2": rr})
 
+                    views = {"none": (Xtr_z, Xte_z)}   # column order per reorder method
+                    for m in reorders:
+                        perm = relevance_order(Xtr_z, ytr_z, m)   # train split only
+                        views[m] = (Xtr_z[:, perm], Xte_z[:, perm])
+
                     for el in elites:
-                        ftr = _design(Xtr_z, *block_raw_terms(el["pi"], Xtr_z, el["registry"], terminals), True)
-                        fte = _design(Xte_z, *block_raw_terms(el["pi"], Xte_z, el["registry"], terminals), True)
+                        xtr, xte = views[el.get("reorder", "none")]
+                        ftr = _design(xtr, *block_raw_terms(el["pi"], xtr, el["registry"], terminals), True)
+                        fte = _design(xte, *block_raw_terms(el["pi"], xte, el["registry"], terminals), True)
                         add(f"readout_{el['setting']}", el["seed"],
                             ridge_readout(ftr, ytr_z, fte, el["lam"])[1], len(el["pi"].blocks))
                     add("ridge_raw", -1, ridge_readout(Xtr_z, ytr_z, Xte_z, args.lam)[1], 0)
-                    for sd, basis in bases.items():
-                        ftr = _design(Xtr_z, *_random_basis_terms(basis, Xtr_z, terminals), True)
-                        fte = _design(Xte_z, *_random_basis_terms(basis, Xte_z, terminals), True)
-                        add("random_basis", sd, ridge_readout(ftr, ytr_z, fte, args.lam)[1], args.max_blocks)
+                    for m, (xtr, xte) in views.items():
+                        label = "random_basis" if m == "none" else f"random_basis_{m}"
+                        for sd, basis in bases.items():
+                            ftr = _design(xtr, *_random_basis_terms(basis, xtr, terminals), True)
+                            fte = _design(xte, *_random_basis_terms(basis, xte, terminals), True)
+                            add(label, sd, ridge_readout(ftr, ytr_z, fte, args.lam)[1], args.max_blocks)
                 print(f"  dim {n} {dname} done")
     df = pd.DataFrame(rows)
     df.to_csv(paths.eval_results, index=False)
@@ -220,9 +293,9 @@ def stage_eval(args, paths):
     summary = med.groupby(["dim", "method"]).r2.median().unstack().round(3)
     print(summary.to_string())
     piv = med.pivot_table(index=["dim", "dataset"], columns="method", values="r2")
-    if "random_basis" in piv:
-        wins = {m: int((piv[m] > piv["random_basis"]).sum()) for m in piv if m.startswith("readout_")}
-        print(f"sets (of {len(piv)}) where each setting beats random_basis: {wins}")
+    for ref in [c for c in piv if c.startswith("random_basis")]:
+        wins = {m: int((piv[m] > piv[ref]).sum()) for m in piv if m.startswith("readout_")}
+        print(f"sets (of {len(piv)}) where each setting beats {ref}: {wins}")
     print(f"wrote {paths.eval_results} and {paths.eval_median}")
 
 

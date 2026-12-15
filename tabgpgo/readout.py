@@ -65,3 +65,34 @@ def ridge_readout(F_tr, y_tr, F_te, lam=1e-2):
     if squeeze:
         return pred_tr[0], pred_te[0]
     return pred_tr, pred_te
+
+
+def relevance_order(X_tr, y_tr, method="mi", seed=0):
+    """Column permutation that sorts features by relevance to the target,
+    most relevant first, computed on training rows only. Applying the same
+    permutation to a dataset's train and test rows makes z0 mean "the most
+    relevant column" in every dataset, so a fixed basis over z0..z{k-1}
+    means the same thing across datasets whose relevant columns differ.
+
+    method: "mi"    -- sklearn mutual_info_regression (kNN estimate; picks up
+                       nonlinear and interaction-driven effects partially)
+            "ridge" -- |coefficient| of a ridge fit on standardized columns
+                       (linear effects only)
+    Returns a LongTensor permutation of range(X_tr.shape[1]).
+    """
+    X = X_tr.detach().float().cpu()
+    y = y_tr.detach().float().cpu()
+    if X.shape[1] == 1:
+        return torch.zeros(1, dtype=torch.long)
+    if method == "mi":
+        from sklearn.feature_selection import mutual_info_regression
+        score = torch.as_tensor(mutual_info_regression(X.numpy(), y.numpy(), random_state=seed))
+    elif method == "ridge":
+        Z = (X - X.mean(0)) / X.std(0).clamp_min(1e-8)
+        yc = y - y.mean()
+        A = Z.T @ Z + 1e-2 * Z.shape[0] * torch.eye(Z.shape[1])
+        score = torch.linalg.solve(A, Z.T @ yc).abs()
+    else:
+        raise ValueError(f"unknown relevance method: {method}")
+    # stable tie-break by original index
+    return torch.as_tensor(sorted(range(X.shape[1]), key=lambda i: (-float(score[i]), i)))

@@ -105,10 +105,11 @@ def readout_kw(args, monitor):
 
 # --------------------------------------------------------------------------- data
 
-def prepare_dim(args, paths, n, device, verbose=True):
-    """The prior pool (same cache/seed as main_tabgpgo_dims), split by dataset
-    into training task chunks and a held-out monitor set."""
-    X, y = build_pool(args, paths, n, verbose)
+def prepare_dim(args, paths, n, device, verbose=True, pool_fn=build_pool):
+    """The prior pool (same cache/seed as main_tabgpgo_dims by default;
+    `pool_fn(args, paths, n, verbose) -> (X, y)` swaps in another one), split
+    by dataset into training task chunks and a held-out monitor set."""
+    X, y = pool_fn(args, paths, n, verbose)
     R = args.n_rows
     n_ds = X.shape[0] // R
     if n_ds * R != X.shape[0] or n_ds != args.n_synth:
