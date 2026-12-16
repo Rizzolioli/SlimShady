@@ -20,6 +20,14 @@ Settings (each vs. `base`, the readout defaults at the same generation budget):
              Its eval adds a matching random_basis_mi control.
   fixk_D128  basis fixed at 32 blocks (grow to 32, then swap mutations only)
              + 128 synthetic datasets per chunk (less noisy fitness)
+  sparse_raw sparse_mi without the column reordering   } which half of
+  tabpfn_mi  fixk_D128 (TabPFN prior) + mi reordering   } sparse_mi matters
+
+--extra-sets K (default 10) adds up to K non-Friedman PMLB sets per dim to the
+eval only (tabgpgo.pmlb_sets.get_extra_sets: no Friedman / BNG / artificial
+generators; evolution still tracks the standard 5), so existing elites can be
+re-evaluated on them without re-evolving. Eval rows carry `source`
+(standard|extra) and `group` (friedman|other); the summary is split by group.
 
 Defaults: dims 5 and 25 (where the evolved basis lost most to the random
 basis), 3 seeds, 500 generations (the full runs stopped improving by ~500).
@@ -64,7 +72,7 @@ from tabgpgo.config import TabGPGOConfig
 from tabgpgo.evolution_freshpool import RunInterrupted, build_adapter, to_registry
 from tabgpgo.evolution_readout import ReadoutSLIM
 from tabgpgo.inference import block_raw_terms, reconstruct_expression, save_run, verify_inference
-from tabgpgo.pmlb_sets import get_test_sets, standardize
+from tabgpgo.pmlb_sets import get_extra_sets, get_test_sets, is_friedman, standardize
 from tabgpgo.preprocessing import zscore
 from tabgpgo.prior import generate_datasets
 from tabgpgo.readout import relevance_order, ridge_readout
@@ -81,6 +89,8 @@ SETTINGS = {
     "sweep10":   dict(sweep_every=10),
     "fixk_D128": dict(fixed_k="max", tasks_per_chunk=128),   # "max" -> --max-blocks
     "sparse_mi": dict(fixed_k="max", tasks_per_chunk=128, backend="sparse_nl", reorder="mi"),
+    "sparse_raw": dict(fixed_k="max", tasks_per_chunk=128, backend="sparse_nl", reorder="none"),
+    "tabpfn_mi": dict(fixed_k="max", tasks_per_chunk=128, backend="tabpfn_v1", reorder="mi"),
 }
 
 
@@ -242,7 +252,10 @@ def stage_eval(args, paths):
     rows = []
     with function_constant_set(FUNCTION_SETS[FUNCTION_SET_NAME], constants):
         for n in args.dims:
-            sets = get_test_sets(n, k=5)
+            sets = {k: {**v, "source": "standard"} for k, v in get_test_sets(n, k=5).items()}
+            if args.extra_sets:
+                extra = get_extra_sets(n, k=args.extra_sets, exclude=set(sets))
+                sets.update({k: {**v, "source": "extra"} for k, v in extra.items()})
             terminals = make_terminals(n)
             elites = []
             for name in args.settings:
@@ -259,7 +272,8 @@ def stage_eval(args, paths):
                     Xtr, Xte, ytr, yte = train_test_split(s["X_raw"], s["y_raw"], p_test=0.2, seed=split)
                     Xtr_z, ytr_z, xst, yst = standardize(Xtr, ytr)
                     Xte_z, _, _, _ = standardize(Xte, yte, xst, yst)
-                    base = {"dim": n, "dataset": dname, "kind": s["kind"], "split": split}
+                    base = {"dim": n, "dataset": dname, "kind": s["kind"], "source": s["source"],
+                            "group": "friedman" if is_friedman(dname) else "other", "split": split}
 
                     def add(method, seed, pred_z, blocks):
                         rm, rr = _score(yte, pred_z, yst)
@@ -287,15 +301,18 @@ def stage_eval(args, paths):
                 print(f"  dim {n} {dname} done")
     df = pd.DataFrame(rows)
     df.to_csv(paths.eval_results, index=False)
-    med = df.groupby(["dim", "dataset", "kind", "method"])[["rmse_raw", "r2", "blocks"]].median().reset_index()
+    keys = ["dim", "dataset", "kind", "source", "group", "method"]
+    med = df.groupby(keys)[["rmse_raw", "r2", "blocks"]].median().reset_index()
     med.to_csv(paths.eval_median, index=False)
-    print(med.pivot_table(index=["dim", "dataset"], columns="method", values="r2").round(3).to_string())
-    summary = med.groupby(["dim", "method"]).r2.median().unstack().round(3)
-    print(summary.to_string())
-    piv = med.pivot_table(index=["dim", "dataset"], columns="method", values="r2")
-    for ref in [c for c in piv if c.startswith("random_basis")]:
-        wins = {m: int((piv[m] > piv[ref]).sum()) for m in piv if m.startswith("readout_")}
-        print(f"sets (of {len(piv)}) where each setting beats {ref}: {wins}")
+    print(med.pivot_table(index=["group", "dim", "dataset"], columns="method", values="r2").round(3).to_string())
+    for grp, gm in [("all", med)] + list(med.groupby("group")):
+        piv = gm.pivot_table(index=["dim", "dataset"], columns="method", values="r2")
+        print(f"\n== {grp} sets: median R^2 per dim ({len(piv)} dim/set pairs) ==")
+        print(gm.groupby(["dim", "method"]).r2.median().unstack().round(3).to_string())
+        print("overall:", piv.median().round(3).to_dict())
+        for ref in [c for c in piv if c.startswith("random_basis") or c == "ridge_raw"]:
+            wins = {m: int((piv[m] > piv[ref]).sum()) for m in piv if m.startswith("readout_")}
+            print(f"sets (of {len(piv)}) where each setting beats {ref}: {wins}")
     print(f"wrote {paths.eval_results} and {paths.eval_median}")
 
 
@@ -315,6 +332,8 @@ def parse():
     ap.add_argument("--max-blocks", type=int, default=32)
     ap.add_argument("--lam", type=float, default=1e-2)
     ap.add_argument("--splits", type=int, default=5)
+    ap.add_argument("--extra-sets", type=int, default=10,
+                    help="non-Friedman PMLB sets added per dim at eval (0 = standard 5 only)")
     ap.add_argument("--tag", default="tabgpgo_dims_readout_ablate")
     ap.add_argument("--pool-tag", default="tabgpgo_dims_readout",
                     help="reuse this tag's cached synthetic pools (same seed/size -> same data)")

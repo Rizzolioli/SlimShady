@@ -123,6 +123,73 @@ def get_test_sets(n, k=5, seed=0):
     return out
 
 
+EXTRA_MAX_ROWS = 200_000    # larger sets are subsampled to MAX_ROWS rows
+# Friedman generators, BNG resamples and the other artificial generators
+SYNTHETIC_MARKERS = ("_fri_", "fried", "BNG", "2dplanes", "pwLinear", "344_mv")
+
+
+def is_friedman(name):
+    return "_fri_" in name or "fried" in name
+
+
+def extra_candidates(n, seed=0, pad_ratio=3):
+    """Non-Friedman, non-BNG PMLB regression sets for an n-feature test, in
+    the same native -> reduced -> padded order as candidates(). Unlike the
+    standard list this one also takes sets with binary/categorical features
+    (used as numeric codes), sets above MAX_ROWS rows (subsampled), and pads
+    sets down to n/pad_ratio columns wide: there are only ~35 continuous
+    non-Friedman sets, too few at n >= 25."""
+    path = os.path.join(os.path.dirname(pmlb.__file__), "all_summary_stats.tsv")
+    d = pd.read_csv(path, sep="\t")
+    d = d[(d.task == "regression") & (d.n_instances >= MIN_ROWS)
+          & (d.n_instances <= EXTRA_MAX_ROWS)]
+    d = d[~d.dataset.apply(lambda s: any(m in s for m in SYNTHETIC_MARKERS))]
+    rng = random.Random(1000 * seed + n + 7)
+    out = [(name, "native") for name in sorted(d[d.n_features == n].dataset)]
+    bigger = sorted(d[(d.n_features > n) & (d.n_features <= MAX_RAW_FEATURES)].dataset)
+    rng.shuffle(bigger)
+    out += [(name, "reduced") for name in bigger]
+    smaller = sorted(d[(d.n_features < n) & (d.n_features * pad_ratio >= n)].dataset)
+    rng.shuffle(smaller)
+    out += [(name, "padded") for name in smaller]
+    return out
+
+
+def get_extra_sets(n, k=10, seed=0, exclude=()):
+    """Up to k non-Friedman test sets with n features (fewer if PMLB has
+    fewer; no error), skipping the names in `exclude`. Same output format as
+    get_test_sets, plus "rows_total" (rows before subsampling)."""
+    out = {}
+    for name, kind in extra_candidates(n, seed):
+        if len(out) == k:
+            break
+        if name in exclude:
+            continue
+        try:
+            X, y = _fetch(name)
+        except ValueError as exc:
+            print(f"[pmlb] skipping {name}: {exc}")
+            continue
+        raw_features = X.shape[1]
+        ok = {"native": raw_features == n, "reduced": raw_features > n,
+              "padded": raw_features < n}[kind]
+        if not ok or y.std() == 0:
+            print(f"[pmlb] skipping {name}: {raw_features} features for {kind} n={n}")
+            continue
+        rows_total = X.shape[0]
+        if rows_total > MAX_ROWS:
+            keep = torch.randperm(rows_total, generator=torch.Generator().manual_seed(seed))[:MAX_ROWS]
+            X, y = X[keep], y[keep]
+        X = to_n_features(X, y, n, kind, seed)
+        Xz, yz, xst, yst = standardize(X, y)
+        out[name] = {"X_raw": X, "y_raw": y, "X": Xz, "y": yz,
+                     "x_stats": xst, "y_stats": yst, "kind": kind,
+                     "raw_features": raw_features, "rows_total": rows_total}
+    if len(out) < k:
+        print(f"[pmlb] only {len(out)} non-Friedman extra sets available for n={n}")
+    return out
+
+
 def testset_table(sets_by_dim):
     """-> DataFrame (dim, dataset, kind, rows, raw_features) for the log."""
     rows = []
