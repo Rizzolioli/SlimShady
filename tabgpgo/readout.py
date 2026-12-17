@@ -67,6 +67,38 @@ def ridge_readout(F_tr, y_tr, F_te, lam=1e-2):
     return pred_tr, pred_te
 
 
+LAM_GRID = (1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0, 100.0)
+
+
+def select_lam_cv(F_tr, y_tr, grid=LAM_GRID, folds=5, seed=0):
+    """Ridge strength chosen by k-fold CV on the training rows only (unbatched
+    F_tr (n, K), y_tr (n,)). Each fold standardizes on its own fit rows, as
+    ridge_readout does. Ties go to the larger lam. Returns (lam, cv_mse)."""
+    n = F_tr.shape[0]
+    folds = max(2, min(folds, n // 2))
+    perm = torch.randperm(n, generator=torch.Generator().manual_seed(seed)).to(F_tr.device)
+    parts = torch.tensor_split(perm, folds)
+    err = torch.zeros(len(grid), dtype=torch.float64)
+    for va in parts:
+        keep = torch.ones(n, dtype=torch.bool, device=F_tr.device)
+        keep[va] = False
+        tr = keep.nonzero().squeeze(1)
+        for i, lam in enumerate(grid):
+            p = ridge_readout(F_tr[tr], y_tr[tr], F_tr[va], lam)[1]
+            err[i] += float(((p.double() - y_tr[va].double()) ** 2).sum())
+    err = err / n
+    best = min(range(len(grid)), key=lambda i: (float(err[i]), -grid[i]))
+    return grid[best], float(err[best])
+
+
+def ridge_readout_cv(F_tr, y_tr, F_te, grid=LAM_GRID, folds=5, seed=0):
+    """ridge_readout with lam picked by select_lam_cv. Unbatched only.
+    Returns (pred_tr, pred_te, lam)."""
+    lam, _ = select_lam_cv(F_tr, y_tr, grid, folds, seed)
+    pred_tr, pred_te = ridge_readout(F_tr, y_tr, F_te, lam)
+    return pred_tr, pred_te, lam
+
+
 def relevance_order(X_tr, y_tr, method="mi", seed=0):
     """Column permutation that sorts features by relevance to the target,
     most relevant first, computed on training rows only. Applying the same

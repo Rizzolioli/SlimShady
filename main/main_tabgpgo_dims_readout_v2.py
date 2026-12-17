@@ -31,10 +31,4 @@ DEFAULTS = ["--settings", "fixk_D128", "--dims", "1", "3", "5", "25", "50", "100
 if __name__ == "__main__":
     stage = sys.argv[1:2] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else []
     sys.argv = [sys.argv[0], *stage, *DEFAULTS, *sys.argv[1 + len(stage):]]   # later flags win
-    args = ablate.parse()
-    paths = ablate.Paths(args.tag)
-    paths.artifacts = ablate.Paths(args.pool_tag).artifacts
-    if args.stage in ("evolve", "all"):
-        ablate.stage_evolve(args, paths)
-    if args.stage in ("eval", "all"):
-        ablate.stage_eval(args, paths)
+    ablate.main(ablate.parse())

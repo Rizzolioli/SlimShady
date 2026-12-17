@@ -29,6 +29,15 @@ generators; evolution still tracks the standard 5), so existing elites can be
 re-evaluated on them without re-evolving. Eval rows carry `source`
 (standard|extra) and `group` (friedman|other); the summary is split by group.
 
+Eval extras:
+  --lam-cv (default on; --no-lam-cv) adds a `<method>_cv` twin of every
+      readout / ridge_raw / random_basis row with the ridge strength chosen by
+      5-fold CV on the train split (tabgpgo.readout.LAM_GRID); `lam` column.
+  --with-tabpfn / --with-slim add TabPFN v3 and SLIM+2SIG (500 iters, pop 100,
+      as in main_tabgpgo_dims.py) on every set/split. Both are cached per
+      (dim, dataset, split, method) in <tag>_baselines_cache.csv, so re-running
+      the eval (or adding one baseline later) never refits them.
+
 Defaults: dims 5 and 25 (where the evolved basis lost most to the random
 basis), 3 seeds, 500 generations (the full runs stopped improving by ~500).
 Same synthetic pool (the readout run's cache is reused), same PMLB test sets,
@@ -63,7 +72,8 @@ import time
 import pandas as pd
 import torch
 
-from main_tabgpgo_dims import Paths, _EncoderStub, _score, build_pool
+from main_tabgpgo_dims import (SLIM_VARIANTS, Paths, _EncoderStub, _score, _slim_baseline,
+                               _tabpfn_baseline, build_pool)
 from main_tabgpgo_dims_readout import (CONSTANT_SET_NAME, FUNCTION_SET_NAME, HPT_OVERRIDES,
                                        POOL_VERIFY_BUDGET_BYTES, VARIANT, _design,
                                        _random_basis, _random_basis_terms, prepare_dim)
@@ -75,7 +85,7 @@ from tabgpgo.inference import block_raw_terms, reconstruct_expression, save_run,
 from tabgpgo.pmlb_sets import get_extra_sets, get_test_sets, is_friedman, standardize
 from tabgpgo.preprocessing import zscore
 from tabgpgo.prior import generate_datasets
-from tabgpgo.readout import relevance_order, ridge_readout
+from tabgpgo.readout import relevance_order, ridge_readout, ridge_readout_cv
 from tabgpgo.tree_pool import make_terminals
 from utils.utils import train_test_split
 
@@ -182,17 +192,41 @@ def _run_seed(a, paths, ctx, n, seed, unique_run_id, p_c):
     ckpt = os.path.join(paths.ckpt, tag + ".ckpt")
     solve_kw = dict(log_path=paths.log, verbose=1, checkpoint_every=CHECKPOINT_EVERY,
                     checkpoint_path=ckpt)
+    def with_snapshots(opt):
+        """Save the elite (same format as elite.pkl) every a.snapshot_every
+        generations to <run_dir>/snapshots/gen<g>.pkl, for the eval's
+        per-generation-budget comparison. Wraps the instance's _log, which
+        solve() calls once per generation."""
+        if not a.snapshot_every:
+            return opt
+        orig = opt._log
+
+        def _log(gen, *args_, **kw_):
+            orig(gen, *args_, **kw_)
+            if gen and gen % a.snapshot_every == 0 and gen < a.gens:
+                pi_s, reg_s = to_registry(opt.elite)
+                os.makedirs(os.path.join(run_dir, "snapshots"), exist_ok=True)
+                with open(os.path.join(run_dir, "snapshots", f"gen{gen}.pkl"), "wb") as fh:
+                    pickle.dump({"pi": pi_s, "registry": reg_s, "fitness": opt.elite.fitness,
+                                 "dim": n, "seed": seed, "setting": a.setting, "gen": gen,
+                                 "include_raw": True, "lam": a.lam, "backend": a.backend,
+                                 "reorder": a.reorder}, fh)
+        opt._log = _log
+        return opt
+
     try:
         if os.path.exists(ckpt):
             opt, population, done, run_info = ReadoutSLIM.resume_from_checkpoint(
                 ckpt, cfg, VARIANT, *common, seed=seed, readout_kw=kw, **rot)
             opt.algo = algo
+            with_snapshots(opt)
             print(f"[{tag}] resuming from generation {done}")
             elite = opt.solve(run_info=run_info, resume_population=population,
                               resume_start_gen=done + 1, **solve_kw)
         else:
             opt = ReadoutSLIM(cfg, VARIANT, *common, seed=seed, **rot, **kw)
             opt.algo = algo
+            with_snapshots(opt)
             elite = opt.solve(run_info=[algo, unique_run_id, "synthetic_prior"], **solve_kw)
     except RunInterrupted as exc:
         print(f"[{tag}] interrupted, checkpointed at generation {exc.completed_gen}. Re-run to resume.")
@@ -247,15 +281,112 @@ def stage_evolve(args, paths):
     print(f"{len(rows)} new runs; manifest -> {paths.manifest}")
 
 
+class BaselineCache:
+    """(dim, dataset, split, method) -> (rmse_raw, r2), appended to a CSV as
+    each fit finishes so an interrupted eval loses nothing."""
+    COLS = ["dim", "dataset", "split", "method", "rmse_raw", "r2"]
+
+    def __init__(self, path):
+        self.path = path
+        self.d = {}
+        if os.path.exists(path):
+            for r in pd.read_csv(path).itertuples(index=False):
+                self.d[(int(r.dim), r.dataset, int(r.split), r.method)] = (r.rmse_raw, r.r2)
+
+    def get(self, key, fit):
+        if key not in self.d:
+            self.d[key] = fit()
+            new = not os.path.exists(self.path)
+            with open(self.path, "a", newline="") as fh:
+                w = csv.writer(fh)
+                if new:
+                    w.writerow(self.COLS)
+                w.writerow([*key, *self.d[key]])
+        return self.d[key]
+
+
+def _baselines(args, cache, n, dname, split, Xtr_z, ytr_z, Xte_z, yte, yst):
+    """-> list of (method, rmse_raw, r2) for the requested reference baselines."""
+    out = []
+    if args.with_tabpfn:
+        def fit():
+            try:
+                return _score(yte, _tabpfn_baseline(Xtr_z, ytr_z, Xte_z), yst)
+            except Exception as exc:   # e.g. weights unavailable: record nothing
+                print(f"  tabpfn failed on {dname}: {exc}")
+                raise
+        try:
+            out.append(("tabpfn_v3", *cache.get((n, dname, split, "tabpfn_v3"), fit)))
+        except Exception:
+            pass
+    if args.with_slim:
+        for vname, sig, two, op in SLIM_VARIANTS:
+            if vname != "SLIM+2SIG":
+                continue
+            out.append((vname, *cache.get(
+                (n, dname, split, vname),
+                lambda: _score(yte, _slim_baseline(vname, sig, two, op, Xtr_z, ytr_z, Xte_z, split,
+                                                   args.slim_iters, args.slim_pop), yst))))
+    return out
+
+
+def eval_sets(args, n):
+    """The eval's test sets for dim n: the standard 5 (+ --extra-sets)."""
+    sets = {k: {**v, "source": "standard"} for k, v in get_test_sets(n, k=5).items()}
+    if args.extra_sets:
+        extra = get_extra_sets(n, k=args.extra_sets, exclude=set(sets))
+        sets.update({k: {**v, "source": "extra"} for k, v in extra.items()})
+    return sets
+
+
+def _split_z(s, split):
+    Xtr, Xte, ytr, yte = train_test_split(s["X_raw"], s["y_raw"], p_test=0.2, seed=split)
+    Xtr_z, ytr_z, xst, yst = standardize(Xtr, ytr)
+    Xte_z, _, _, _ = standardize(Xte, yte, xst, yst)
+    return Xtr_z, ytr_z, Xte_z, yte, yst
+
+
+def _slim_job(job):
+    """Worker: one SLIM+2SIG fit -> (key, (rmse_raw, r2))."""
+    torch.set_num_threads(1)
+    key, Xtr_z, ytr_z, Xte_z, yte, yst, iters, pop = job
+    vname, sig, two, op = next(v for v in SLIM_VARIANTS if v[0] == "SLIM+2SIG")
+    t0 = time.time()
+    res = _score(yte, _slim_baseline(vname, sig, two, op, Xtr_z, ytr_z, Xte_z, key[2], iters, pop), yst)
+    return key, res, time.time() - t0
+
+
+def prefill_slim(args, cache):
+    """Fill the SLIM+2SIG baseline cache for every (dim, set, split) in
+    parallel (--baseline-workers processes), before the serial eval loop."""
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    jobs = []
+    for n in args.dims:
+        for dname, s in eval_sets(args, n).items():
+            for split in range(args.splits):
+                key = (n, dname, split, "SLIM+2SIG")
+                if key not in cache.d:
+                    jobs.append((key, *_split_z(s, split), args.slim_iters, args.slim_pop))
+    jobs.sort(key=lambda j: -j[1].shape[0])   # largest first: better load balance
+    print(f"SLIM+2SIG prefill: {len(jobs)} fits on {args.baseline_workers} workers")
+    with ProcessPoolExecutor(args.baseline_workers) as ex:
+        futs = [ex.submit(_slim_job, j) for j in jobs]
+        for i, f in enumerate(as_completed(futs), 1):
+            key, res, dt = f.result()
+            cache.get(key, lambda: res)
+            print(f"  [{i}/{len(jobs)}] {key[:3]} R2={res[1]:.3f} ({dt:.0f}s)", flush=True)
+
+
 def stage_eval(args, paths):
     p_c, constants = CONSTANT_SETS[CONSTANT_SET_NAME]
     rows = []
+    cache = BaselineCache(os.path.join(os.path.dirname(paths.eval_results),
+                                       f"{paths.tag}_baselines_cache.csv"))
+    if args.with_slim and args.baseline_workers > 1:
+        prefill_slim(args, cache)
     with function_constant_set(FUNCTION_SETS[FUNCTION_SET_NAME], constants):
         for n in args.dims:
-            sets = {k: {**v, "source": "standard"} for k, v in get_test_sets(n, k=5).items()}
-            if args.extra_sets:
-                extra = get_extra_sets(n, k=args.extra_sets, exclude=set(sets))
-                sets.update({k: {**v, "source": "extra"} for k, v in extra.items()})
+            sets = eval_sets(args, n)
             terminals = make_terminals(n)
             elites = []
             for name in args.settings:
@@ -263,6 +394,12 @@ def stage_eval(args, paths):
                 for f in sorted(glob.glob(os.path.join(paths.runs, run_tag(a, n, "*"), "elite.pkl"))):
                     with open(f, "rb") as fh:
                         elites.append(pickle.load(fh))
+                    if args.eval_snapshots:   # snapshots/gen<g>.pkl -> readout_<setting>_g<g>
+                        for sf in glob.glob(os.path.join(os.path.dirname(f), "snapshots", "gen*.pkl")):
+                            with open(sf, "rb") as fh:
+                                snap = pickle.load(fh)
+                            snap["setting"] = f"{snap['setting']}_g{snap['gen']}"
+                            elites.append(snap)
             seeds = sorted({el["seed"] for el in elites}) or list(range(args.seeds))
             bases = {s: _random_basis(args.max_blocks, terminals, p_c, 10_000 + s) for s in seeds}
             reorders = sorted({el.get("reorder", "none") for el in elites} - {"none"})
@@ -275,10 +412,16 @@ def stage_eval(args, paths):
                     base = {"dim": n, "dataset": dname, "kind": s["kind"], "source": s["source"],
                             "group": "friedman" if is_friedman(dname) else "other", "split": split}
 
-                    def add(method, seed, pred_z, blocks):
+                    def add(method, seed, pred_z, blocks, lam):
                         rm, rr = _score(yte, pred_z, yst)
                         rows.append({**base, "method": method, "seed": seed, "blocks": blocks,
-                                     "rmse_raw": rm, "r2": rr})
+                                     "lam": lam, "rmse_raw": rm, "r2": rr})
+
+                    def readout(method, seed, ftr, fte, blocks, lam):
+                        add(method, seed, ridge_readout(ftr, ytr_z, fte, lam)[1], blocks, lam)
+                        if args.lam_cv:
+                            _, pred, best = ridge_readout_cv(ftr, ytr_z, fte, seed=split)
+                            add(method + "_cv", seed, pred, blocks, best)
 
                     views = {"none": (Xtr_z, Xte_z)}   # column order per reorder method
                     for m in reorders:
@@ -289,15 +432,19 @@ def stage_eval(args, paths):
                         xtr, xte = views[el.get("reorder", "none")]
                         ftr = _design(xtr, *block_raw_terms(el["pi"], xtr, el["registry"], terminals), True)
                         fte = _design(xte, *block_raw_terms(el["pi"], xte, el["registry"], terminals), True)
-                        add(f"readout_{el['setting']}", el["seed"],
-                            ridge_readout(ftr, ytr_z, fte, el["lam"])[1], len(el["pi"].blocks))
-                    add("ridge_raw", -1, ridge_readout(Xtr_z, ytr_z, Xte_z, args.lam)[1], 0)
+                        readout(f"readout_{el['setting']}", el["seed"], ftr, fte,
+                                len(el["pi"].blocks), el["lam"])
+                    readout("ridge_raw", -1, Xtr_z, Xte_z, 0, args.lam)
                     for m, (xtr, xte) in views.items():
                         label = "random_basis" if m == "none" else f"random_basis_{m}"
                         for sd, basis in bases.items():
                             ftr = _design(xtr, *_random_basis_terms(basis, xtr, terminals), True)
                             fte = _design(xte, *_random_basis_terms(basis, xte, terminals), True)
-                            add(label, sd, ridge_readout(ftr, ytr_z, fte, args.lam)[1], args.max_blocks)
+                            readout(label, sd, ftr, fte, args.max_blocks, args.lam)
+                    for method, rm, rr in _baselines(args, cache, n, dname, split,
+                                                     Xtr_z, ytr_z, Xte_z, yte, yst):
+                        rows.append({**base, "method": method, "seed": -1, "blocks": 0,
+                                     "lam": float("nan"), "rmse_raw": rm, "r2": rr})
                 print(f"  dim {n} {dname} done")
     df = pd.DataFrame(rows)
     df.to_csv(paths.eval_results, index=False)
@@ -310,7 +457,8 @@ def stage_eval(args, paths):
         print(f"\n== {grp} sets: median R^2 per dim ({len(piv)} dim/set pairs) ==")
         print(gm.groupby(["dim", "method"]).r2.median().unstack().round(3).to_string())
         print("overall:", piv.median().round(3).to_dict())
-        for ref in [c for c in piv if c.startswith("random_basis") or c == "ridge_raw"]:
+        refs = ("random_basis", "ridge_raw", "tabpfn", "SLIM")
+        for ref in [c for c in piv if c.startswith(refs)]:
             wins = {m: int((piv[m] > piv[ref]).sum()) for m in piv if m.startswith("readout_")}
             print(f"sets (of {len(piv)}) where each setting beats {ref}: {wins}")
     print(f"wrote {paths.eval_results} and {paths.eval_median}")
@@ -332,6 +480,20 @@ def parse():
     ap.add_argument("--max-blocks", type=int, default=32)
     ap.add_argument("--lam", type=float, default=1e-2)
     ap.add_argument("--splits", type=int, default=5)
+    ap.add_argument("--snapshot-every", type=int, default=0,
+                    help="save the elite every N generations (runs/<tag>/snapshots/)")
+    ap.add_argument("--eval-snapshots", action="store_true",
+                    help="also evaluate the saved snapshots as readout_<setting>_g<gen>")
+    ap.add_argument("--runs-from", default=None,
+                    help="eval the elites in this tag's _runs/ dir (outputs still go to --tag)")
+    ap.add_argument("--no-lam-cv", dest="lam_cv", action="store_false",
+                    help="skip the CV-tuned-lambda (_cv) twins of the readout rows")
+    ap.add_argument("--with-tabpfn", action="store_true", help="add TabPFN v3 (cached)")
+    ap.add_argument("--with-slim", action="store_true", help="add SLIM+2SIG per split (cached)")
+    ap.add_argument("--slim-iters", type=int, default=500)
+    ap.add_argument("--slim-pop", type=int, default=100)
+    ap.add_argument("--baseline-workers", type=int, default=1,
+                    help="processes for the SLIM+2SIG baseline (prefilled before the eval loop)")
     ap.add_argument("--extra-sets", type=int, default=10,
                     help="non-Friedman PMLB sets added per dim at eval (0 = standard 5 only)")
     ap.add_argument("--tag", default="tabgpgo_dims_readout_ablate")
@@ -340,11 +502,16 @@ def parse():
     return ap.parse_args()
 
 
-if __name__ == "__main__":
-    args = parse()
+def main(args):
     paths = Paths(args.tag)
     paths.artifacts = Paths(args.pool_tag).artifacts
+    if args.runs_from:
+        paths.runs = Paths(args.runs_from).runs
     if args.stage in ("evolve", "all"):
         stage_evolve(args, paths)
     if args.stage in ("eval", "all"):
         stage_eval(args, paths)
+
+
+if __name__ == "__main__":
+    main(parse())
