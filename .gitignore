@@ -31,4 +31,7 @@ main/log/latex/stns/concrete/concrete_bivar_clustering_node_stn.tex.bak
 /main/log/tabgpgo_dims_artifacts/
 /main/log/tabgpgo_dims_checkpoints/
 /main/log/tabgpgo_dims_runs/*/registry.pkl
+# OpenML-CTR23 final benchmark
+/main/log/ctr23_cache/
+/main/log/tabgpgo_ctr23_checkpoints/
 *.pyc

@@ -18,7 +18,11 @@ Stages
                           random32 (same-size random basis, native width),
                           ridge (raw columns)
              tabpfn       TabPFN v3 (categorical columns flagged)
-             slim         SLIM+2SIG (500 iters, pop 100), --workers processes
+             slim6        the 6 SLIM-GSGP variants (+/* x 2SIG/1SIG/ABS, 500 iters,
+                          pop 100), each fit on the full train split, plus
+                          SLIM_best: per split, the variant with the lowest RMSE
+                          on a 20% holdout of the train split (every variant
+                          also fit on the other 80%); --workers processes
              trees        XGBoost, LightGBM, CatBoost, random forest: defaults
              trees_tuned  the same, random search (--n-tune configs incl. the
                           defaults) on a 20% holdout of the train split, early
@@ -35,7 +39,7 @@ train split only. R^2 / RMSE on the original target scale.
   python main/tabgpgo_ctr23.py evolve                       # GPU
   python main/tabgpgo_ctr23.py evolve --widths 5 6 7 8 9    # split across processes
   python main/tabgpgo_ctr23.py eval --groups tabgpgo tabpfn
-  python main/tabgpgo_ctr23.py eval --groups slim --workers 16
+  python main/tabgpgo_ctr23.py eval --groups slim6 --workers 16
   python main/tabgpgo_ctr23.py eval --groups trees trees_tuned --part 1/2
   python main/tabgpgo_ctr23.py eval --groups trees trees_tuned --part 2/2
   python main/tabgpgo_ctr23.py summary
@@ -51,6 +55,11 @@ import pickle
 import sys
 import time
 import uuid
+import warnings
+
+# LightGBM >= 4.6 records generic feature names even for numpy input, so
+# sklearn warns at every predict; predictions are positional and unaffected
+warnings.filterwarnings("ignore", message="X does not have valid feature names")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -60,7 +69,7 @@ import pandas as pd
 import torch
 
 import main_tabgpgo_dims_readout_ablate as ablate
-from main_tabgpgo_dims import SLIM_VARIANTS, Paths, _slim_baseline
+from main_tabgpgo_dims import Paths, _slim_baseline
 from main_tabgpgo_dims_readout import (CONSTANT_SET_NAME, FUNCTION_SET_NAME, _design,
                                        _random_basis, _random_basis_terms, prepare_dim)
 from main_tabgpgo_funcset import CONSTANT_SETS, FUNCTION_SETS, function_constant_set
@@ -72,7 +81,11 @@ from tabgpgo.tree_pool import make_terminals
 from tabgpgo_dims_crossdim import adapt
 
 LOG = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "main", "log")
-GROUPS = ["tabgpgo", "tabpfn", "slim", "trees", "trees_tuned"]
+GROUPS = ["tabgpgo", "tabpfn", "slim6", "trees", "trees_tuned"]
+SLIM6 = [   # (name, sig, two_trees, operator), the SLIM-GSGP paper's six variants
+    ("SLIM+2SIG", True, True, "sum"), ("SLIM*2SIG", True, True, "mul"),
+    ("SLIM+1SIG", True, False, "sum"), ("SLIM*1SIG", True, False, "mul"),
+    ("SLIM+ABS", False, False, "sum"), ("SLIM*ABS", False, False, "mul")]
 TREES = ["xgboost", "lightgbm", "catboost", "rf"]
 COLS = ["did", "name", "width", "overlap", "split", "method", "seed", "rmse", "r2",
         "fit_s", "pred_s", "n_train", "info"]
@@ -275,16 +288,55 @@ def run_tabpfn(d, split):
 
 
 def _slim_job(job):
-    """Worker: SLIM+2SIG on one (did, split) -> result rows."""
+    """Worker: one SLIM fit. part "full": fit on the train split, predict the
+    test split; part "val": fit on 80% of the train split, RMSE on the other
+    20% (z-scored target), used only to choose SLIM_best."""
     torch.set_num_threads(1)
-    did, split, max_train, iters, pop = job
+    did, split, vname, part, max_train, iters, pop = job
     name, X, y, cats = ctr23.load(did)
     d = ctr23.prepare_split(X, y, cats, split, max_train)
     Xtr, Xte, ytr, ym, ys = zviews(d)
-    vname, sig, two, op = next(v for v in SLIM_VARIANTS if v[0] == "SLIM+2SIG")
+    _, sig, two, op = next(v for v in SLIM6 if v[0] == vname)
     t0 = time.perf_counter()
+    if part == "val":
+        perm = np.random.RandomState(3000 + split).permutation(len(ytr))
+        n_val = max(1, int(round(0.2 * len(ytr))))
+        va, fi = torch.from_numpy(perm[:n_val]), torch.from_numpy(perm[n_val:])
+        p = _slim_baseline(vname, sig, two, op, Xtr[fi], ytr[fi], Xtr[va], split, iters, pop)
+        err = float(torch.sqrt(torch.mean((p.float() - ytr[va]) ** 2)))
+        return did, split, vname, part, (err if np.isfinite(err) else float("inf")), \
+            time.perf_counter() - t0
     pred = _slim_baseline(vname, sig, two, op, Xtr, ytr, Xte, split, iters, pop)
-    return did, split, d, [(vname, -1, pred.numpy() * ys + ym, time.perf_counter() - t0, 0.0, "")]
+    return did, split, vname, part, pred.numpy() * ys + ym, time.perf_counter() - t0
+
+
+def run_slim6(args, todo, cache, rows_for, meta):
+    """All 12 SLIM fits per (dataset, split) in a process pool; a split's rows
+    are written once its 12 fits are done."""
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+    jobs = [(did, s, v[0], part, args.max_train, args.slim_iters, args.slim_pop)
+            for did, s in todo for v in SLIM6 for part in ("full", "val")]
+    acc = {}
+    with ProcessPoolExecutor(max(1, args.workers)) as ex:
+        futs = [ex.submit(_slim_job, j) for j in jobs]
+        for f in as_completed(futs):
+            did, s, vname, part, val, dt = f.result()
+            acc.setdefault((did, s), {})[(vname, part)] = (val, dt)
+            got = acc[(did, s)]
+            if len(got) < 2 * len(SLIM6):
+                continue
+            name, X, y, cats = ctr23.load(did)
+            d = ctr23.prepare_split(X, y, cats, s, args.max_train)
+            res = []
+            for v in SLIM6:
+                pred, dt_full = got[(v[0], "full")]
+                res.append((v[0], -1, pred, dt_full, 0.0, f"val_rmse={got[(v[0], 'val')][0]:.4f}"))
+            best = min(SLIM6, key=lambda v: got[(v[0], "val")][0])[0]
+            total = sum(t for _, t in got.values())          # selection cost: all 12 fits
+            res.append(("SLIM_best", -1, got[(best, "full")][0], total, 0.0, f"chosen={best}"))
+            cache.write(rows_for(did, s, d, res))
+            del acc[(did, s)]
+            print(f"  [slim6] {meta.loc[did, 'name']} split {s}: best={best}", flush=True)
 
 
 # -------------------------------------------------------------------------- trees
@@ -428,15 +480,8 @@ def stage_eval(args):
         cache = Cache(os.path.join(LOG, f"{args.tag}_cache_{group}{suffix}.csv"))
         todo = [(did, s) for did, s in jobs if (did, s) not in cache.done]
         print(f"[{group}] {len(todo)} of {len(jobs)} (dataset, split) jobs to run", flush=True)
-        if group == "slim" and args.workers > 1:
-            from concurrent.futures import ProcessPoolExecutor, as_completed
-            with ProcessPoolExecutor(args.workers) as ex:
-                futs = [ex.submit(_slim_job, (did, s, args.max_train, args.slim_iters, args.slim_pop))
-                        for did, s in todo]
-                for n_done, f in enumerate(as_completed(futs), 1):
-                    did, s, d, res = f.result()
-                    cache.write(rows_for(did, s, d, res))
-                    print(f"  [slim {n_done}/{len(todo)}] {meta.loc[did, 'name']} split {s}", flush=True)
+        if group == "slim6":
+            run_slim6(args, todo, cache, rows_for, meta)
             continue
         tg = TabGPGOEval(args) if group == "tabgpgo" else None
         loaded = {}
@@ -451,8 +496,6 @@ def stage_eval(args):
                     res = tg.run(d, X.shape[1])
                 elif group == "tabpfn":
                     res = run_tabpfn(d, s)
-                elif group == "slim":
-                    res = _slim_job((did, s, args.max_train, args.slim_iters, args.slim_pop))[3]
                 else:
                     res = run_trees(d, s, group == "trees_tuned", args.n_tune, args.threads, args.tree_device)
                 cache.write(rows_for(did, s, d, res))
@@ -479,7 +522,8 @@ def training_cost(args):
 
 def stage_summary(args):
     from scipy.stats import wilcoxon
-    files = sorted(glob.glob(os.path.join(LOG, f"{args.tag}_cache_*.csv")))
+    files = sorted(f for f in glob.glob(os.path.join(LOG, f"{args.tag}_cache_*.csv"))
+                   if os.path.basename(f)[len(args.tag) + 7:].split(".")[0].split("_p")[0] in GROUPS)
     if not files:
         raise SystemExit("no cache files")
     df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
@@ -518,7 +562,7 @@ def stage_summary(args):
             b = pd.cut(sub.drop_duplicates("name").set_index("name").width, [0, 8, 15, 32, 1000],
                        labels=["5-8", "9-15", "16-32", "33+"])
             print("\nmedian R^2 by width bucket:")
-            print(piv.groupby(b.reindex(piv.index)).median().round(3).T.to_string())
+            print(piv.groupby(b.reindex(piv.index), observed=False).median().round(3).T.to_string())
         else:
             print(piv.round(3).T.to_string())
     print("\nTabGPGO training cost, median hours per run, by width:", training_cost(args))
@@ -546,7 +590,7 @@ def parse():
     ap.add_argument("--max-train", type=int, default=10_000)
     ap.add_argument("--part", default="1/1", help="i/k: run every k-th (dataset, split) job from i")
     ap.add_argument("--threads", type=int, default=8, help="CPU threads (torch, tree libraries)")
-    ap.add_argument("--workers", type=int, default=1, help="processes for the slim group")
+    ap.add_argument("--workers", type=int, default=1, help="processes for the slim6 group")
     ap.add_argument("--slim-iters", type=int, default=500)
     ap.add_argument("--slim-pop", type=int, default=100)
     ap.add_argument("--n-tune", type=int, default=20, help="configs per tuned tree model (incl. defaults)")
