@@ -105,10 +105,12 @@ def readout_kw(args, monitor):
 
 # --------------------------------------------------------------------------- data
 
-def prepare_dim(args, paths, n, device, verbose=True, pool_fn=build_pool):
+def prepare_dim(args, paths, n, device, verbose=True, pool_fn=build_pool, sets_fn=get_test_sets):
     """The prior pool (same cache/seed as main_tabgpgo_dims by default;
     `pool_fn(args, paths, n, verbose) -> (X, y)` swaps in another one), split
-    by dataset into training task chunks and a held-out monitor set."""
+    by dataset into training task chunks and a held-out monitor set.
+    `sets_fn(n, k)` gives the real sets tracked during evolution (PMLB by
+    default; return {} to train on synthetic data only, with no tracking)."""
     X, y = pool_fn(args, paths, n, verbose)
     R = args.n_rows
     n_ds = X.shape[0] // R
@@ -122,7 +124,7 @@ def prepare_dim(args, paths, n, device, verbose=True, pool_fn=build_pool):
     chunks = [(X[a * R:min(a + D, n_train) * R], y[a * R:min(a + D, n_train) * R])
               for a in range(0, n_train, D)]
     monitor = (X[n_train * R:], y[n_train * R:]) if args.n_monitor > 0 else None
-    sets = get_test_sets(n, k=5)
+    sets = sets_fn(n, k=5)
     if verbose:
         print(f"dim {n}: {n_train} training datasets in {len(chunks)} chunks of <= {D}, "
               f"{args.n_monitor} monitor datasets; test sets: "
